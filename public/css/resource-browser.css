@@ -1,0 +1,1753 @@
+/* ==========================================================================
+   RESOURCE BROWSER — page-specific styles
+   Shared between TWO page roots:
+     • .resource-browser-page  (catalogue + embedded viewer overlay)
+     • .viewer-page           (dedicated viewer for external files)
+
+   Requires common.css (reset, body, tokens, buttons, .modal-*, .no-data,
+   keyframes spin, utilities, --shimmer-base, --shimmer-highlight).
+
+   Adds: page-specific palette, 3-row fixed header, resource grid + card,
+   card menu + download progress, shimmer skeleton, load-more, viewer shell,
+   and viewer sub-components (#viewer scoped).
+
+   7-RULE COMPLIANCE
+   Rule 1: page-shell selectors prefixed .resource-browser-page; viewer
+           chrome prefixed #viewer (see note below).
+   Rule 2: all resource-grid templates use minmax(0, 1fr).
+   Rule 3: box-sizing: border-box on all layout containers.
+   Rule 4: .viewer-container uses 100% (not 100vw) + 100dvh fallback.
+   Rule 5: --bg-* / --accent / --radius / etc. scoped to the two page
+           wrappers — NOT :root. body transition scoped via :has().
+   Rule 6: header overflow: visible; viewer-main controls scroll.
+   Rule 7: shimmer uses --shimmer-base / --shimmer-highlight; keyframe
+           namespaced resource-browser-shimmer; reduced-motion guard.
+           NOTE: previous shimmer referenced @keyframes shimmer which no
+           longer exists in common.css — shimmer was DEAD. Fixed.
+   ========================================================================== */
+
+/* ---------- Page theme tokens — SCOPED ----------
+   Previously on :root — reset ~20 theme tokens for every page app-wide.
+   Now scoped to the two page wrappers only. */
+.resource-browser-page,
+.viewer-page {
+    /* Surfaces */
+    --bg-primary:     #f5f7fa;
+    --bg-secondary:   #e9ecf0;
+    --bg-card:        #ffffff;
+
+    /* Text */
+    --text-primary:   #1e1e2f;
+    --text-secondary: #444444;
+    --text-muted:     #777777;
+
+    /* Borders */
+    --border:         #d0d4dc;
+    --border-light:   #e0e4ea;
+
+    /* Brand */
+    --accent:         #2563eb;
+    --accent-dark:    #1d4ed8;
+    --accent-light:   #3b82f6;
+
+    /* Semantic */
+    --success:        #16a34a;
+    --success-dark:   #15803d;
+    --danger:         #dc2626;
+    --danger-dark:    #b91c1c;
+    --warning:        #f59e0b;
+
+    /* Elevation */
+    --shadow:         0 4px 12px rgba(0, 0, 0, 0.08);
+    --radius:         12px;
+    --header-height:  130px;
+
+    /* Safe-area insets — same for both pages */
+    --safe-top:       env(safe-area-inset-top, 0px);
+    --safe-bottom:    env(safe-area-inset-bottom, 0px);
+    --safe-left:      env(safe-area-inset-left, 0px);
+    --safe-right:     env(safe-area-inset-right, 0px);
+
+    /* Viewer: the 3px breathing room around the page. */
+    --page-gutter:    3px;
+}
+
+/* Dark theme — scoped to the two page wrappers.
+   common.css applies .dark-theme to <html>, so this selector matches only
+   while the resource-browser / viewer page is mounted. */
+.dark-theme .resource-browser-page,
+.dark-theme .viewer-page {
+    --bg-primary:     #1a1a2e;
+    --bg-secondary:   #2a2a3e;
+    --bg-card:        #25253a;
+
+    --text-primary:   #eeeeee;
+    --text-secondary: #cccccc;
+    --text-muted:     #999999;
+
+    --border:         #444444;
+    --border-light:   #3a3a4e;
+
+    --shadow:         0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Body transition — scoped ----------
+   Previously bare `body { transition }` — mutated body on every page.
+   Now only applies while either of these pages is mounted. */
+body:has(.resource-browser-page),
+body:has(.viewer-page) {
+    transition: background 0.2s, color 0.2s;
+}
+
+/* ============================================================
+   VIEWER CHROME — scoped via #viewer ID
+   ============================================================
+   Rule 1 allows equivalent scoping via a unique ID. #viewer exists
+   ONLY inside these two pages (viewer-page + resource-browser-page).
+   No other page in the app has #viewer in its DOM tree. `#viewer .foo`
+   provides the same strict page-isolation `.page-name .foo` would give.
+
+   If a future page ever adds a #viewer element, these rules must be
+   refactored to :where(.resource-browser-page, .viewer-page) #viewer
+   prefixing. Until then the ID scoping is safe and concise.
+   ============================================================ */
+
+/* ============================================================
+   FIXED HEADER (3 rows) — resource-browser-page only
+   ============================================================ */
+.resource-browser-page .fixed-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+    z-index: 1000;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    padding: calc(0.3rem + var(--safe-top)) calc(0.8rem + var(--safe-right))
+             0.3rem calc(0.8rem + var(--safe-left));
+    transition: background 0.2s;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    /* Rule 6: keep filter dropdown unclipped */
+    overflow: visible;
+}
+
+.resource-browser-page .header-row {
+    padding: 0.2rem 0;
+    min-height: 36px;
+}
+.resource-browser-page .header-row:last-child {
+    padding-bottom: 0.3rem;
+}
+
+.resource-browser-page .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--text-primary);
+}
+.resource-browser-page .logo-area img {
+    border-radius: 8px;
+}
+
+.resource-browser-page .nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.resource-browser-page .nav-buttons button {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    min-height: 36px;
+}
+.resource-browser-page .nav-buttons button:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+
+.resource-browser-page .title-area {
+    flex: 1;
+    text-align: center;
+}
+.resource-browser-page .title-area h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+}
+
+.resource-browser-page .search-filter-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+}
+.resource-browser-page .search-filter-row input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    padding: 0.4rem 0.8rem;
+    box-sizing: border-box;
+    border-radius: 30px;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    min-height: 38px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.resource-browser-page .search-filter-row input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: none;
+}
+
+.resource-browser-page .filter-wrapper {
+    position: relative;
+    flex-shrink: 0;
+}
+.resource-browser-page .filter-btn {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+.resource-browser-page .filter-btn:hover {
+    background: var(--accent);
+    color: #fff;
+}
+
+.resource-browser-page .filter-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    min-width: 150px;
+    display: none;
+    overflow: hidden;
+    z-index: 100;
+}
+.resource-browser-page .filter-dropdown.open {
+    display: block;
+}
+.resource-browser-page .filter-dropdown button {
+    display: block;
+    width: 100%;
+    padding: 0.6rem 1rem;
+    background: none;
+    border: none;
+    text-align: left;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.resource-browser-page .filter-dropdown button:hover {
+    background: var(--bg-secondary);
+}
+.resource-browser-page .filter-dropdown button.active-filter {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* ============================================================
+   MAIN CONTENT (offset for fixed header)
+   ============================================================ */
+.resource-browser-page .main-with-header {
+    padding-top: calc(var(--header-height) + 0.5rem + var(--safe-top));
+    padding-left: calc(0.5rem + var(--safe-left));
+    padding-right: calc(0.5rem + var(--safe-right));
+    padding-bottom: calc(0.5rem + var(--safe-bottom));
+    box-sizing: border-box;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* ============================================================
+   RESOURCE GRID
+   Rule 2: minmax(0, 1fr) prevents long titles from blowing out tracks.
+   ============================================================ */
+.resource-browser-page .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin-top: 0.5rem;
+}
+
+/* ============================================================
+   TOPIC SELECTION GRID
+   ============================================================ */
+.resource-browser-page .topic-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0.9rem 0.6rem 0.75rem;
+    box-sizing: border-box;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    text-align: center;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+.resource-browser-page .topic-card:hover,
+.resource-browser-page .topic-card:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+    border-color: var(--accent);
+    outline: none;
+}
+.resource-browser-page .topic-card:active {
+    transform: translateY(-1px);
+}
+.resource-browser-page .topic-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.resource-browser-page .topic-thumbnail {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.6rem;
+    flex-shrink: 0;
+}
+.resource-browser-page .topic-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.08));
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+.resource-browser-page .topic-thumbnail-placeholder {
+    font-size: 2.4rem;
+    line-height: 1;
+    color: var(--text-muted);
+}
+
+.resource-browser-page .topic-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    width: 100%;
+}
+.resource-browser-page .topic-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 0;
+    color: var(--text-primary);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+@media (max-width: 639px) {
+    .resource-browser-page .topic-card { padding: 0.75rem 0.5rem 0.6rem; }
+    .resource-browser-page .topic-thumbnail { width: 56px; height: 56px; margin-bottom: 0.5rem; }
+    .resource-browser-page .topic-name { font-size: 0.8rem; }
+}
+@media (min-width: 1024px) {
+    .resource-browser-page .topic-thumbnail { width: 72px; height: 72px; }
+    .resource-browser-page .topic-name { font-size: 0.9rem; }
+}
+
+/* ============================================================
+   RESOURCE CARD
+   ============================================================ */
+.resource-browser-page .resource-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+}
+.resource-browser-page .resource-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+}
+
+.resource-browser-page .card-thumbnail {
+    background: var(--bg-secondary);
+    aspect-ratio: 16 / 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--border-light);
+    overflow: hidden;
+}
+.resource-browser-page .card-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.resource-browser-page .thumbnail-placeholder {
+    font-size: 2.8rem;
+    color: var(--text-muted);
+}
+
+.resource-browser-page .card-info {
+    padding: 0.5rem 0.6rem 0.4rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+.resource-browser-page .card-info h3 {
+    font-size: 0.9rem;
+    margin: 0;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-weight: 600;
+}
+.resource-browser-page .card-info .meta {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.resource-browser-page .type-badge {
+    display: inline-block;
+    background: var(--accent-light);
+    color: #fff;
+    padding: 0.1rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.6rem;
+    width: fit-content;
+    margin-top: 0.1rem;
+}
+
+.resource-browser-page .card-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    margin-top: auto;
+    padding-top: 0.3rem;
+    border-top: 1px solid var(--border-light);
+}
+.resource-browser-page .downloaded-badge {
+    color: var(--success);
+    font-weight: 500;
+}
+.resource-browser-page .premium-badge {
+    color: var(--warning);
+    font-weight: 500;
+}
+
+.resource-browser-page .favorite-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: var(--warning);
+    color: #fff;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: bold;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.resource-browser-page .card-actions {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    margin-top: 0.3rem;
+    padding-top: 0.3rem;
+    border-top: 1px solid var(--border-light);
+}
+.resource-browser-page .card-actions .main-btn {
+    flex: 1;
+    padding: 0.3rem 0.4rem;
+    border-radius: 30px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-align: center;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: #fff;
+}
+.resource-browser-page .card-actions .main-btn:hover {
+    filter: brightness(1.1);
+}
+.resource-browser-page .card-actions .main-btn.btn-open     { background: var(--success); }
+.resource-browser-page .card-actions .main-btn.btn-download { background: var(--accent); }
+.resource-browser-page .card-actions .main-btn.btn-cancel   { background: var(--danger); }
+
+.resource-browser-page .menu-wrapper {
+    position: relative;
+    flex-shrink: 0;
+}
+.resource-browser-page .menu-btn {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    padding: 0 0.2rem;
+    cursor: pointer;
+    color: var(--text-muted);
+    line-height: 1;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+}
+.resource-browser-page .menu-btn:hover {
+    color: var(--text-primary);
+}
+
+.resource-browser-page .menu-dropdown {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    right: 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    min-width: 130px;
+    display: none;
+    overflow: hidden;
+    z-index: 50;
+}
+.resource-browser-page .menu-dropdown.open {
+    display: block;
+}
+.resource-browser-page .menu-dropdown button {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.8rem;
+    background: none;
+    border: none;
+    text-align: left;
+    font-size: 0.8rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+}
+.resource-browser-page .menu-dropdown button:hover {
+    background: var(--bg-secondary);
+}
+.resource-browser-page .menu-dropdown .delete-btn {
+    color: var(--danger);
+}
+.resource-browser-page .menu-dropdown .favorite-btn.active {
+    font-weight: 600;
+    color: var(--warning);
+}
+
+.resource-browser-page .download-progress {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.resource-browser-page .download-progress .spinner-small {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+.resource-browser-page .download-progress .percent {
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+
+.resource-browser-page .card-actions .main-btn .open-progress {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+}
+.resource-browser-page .card-actions .main-btn .open-progress .spinner-small {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+}
+.resource-browser-page .card-actions .main-btn .open-progress .open-label {
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+.resource-browser-page .card-actions .main-btn.btn-loading {
+    cursor: wait;
+    opacity: 0.85;
+}
+.resource-browser-page .card-actions .main-btn.btn-loading:hover {
+    filter: none;
+}
+
+/* ============================================================
+   SHIMMER (SKELETON) CARDS — Rule 7 compliant (was DEAD)
+   Original used `animation: shimmer 1.5s` — that keyframe no longer
+   exists in common.css, so shimmer was silently broken. Now uses
+   --shimmer-base / --shimmer-highlight + namespaced keyframe.
+   ============================================================ */
+.resource-browser-page .shimmer-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.resource-browser-page .shimmer-thumbnail,
+.resource-browser-page .shimmer-line,
+.resource-browser-page .shimmer-btn,
+.resource-browser-page .shimmer-menu {
+    background: linear-gradient(
+        90deg,
+        var(--shimmer-base)      25%,
+        var(--shimmer-highlight) 50%,
+        var(--shimmer-base)      75%
+    );
+    background-size: 200px 100%;
+    animation: resource-browser-shimmer 1.5s infinite linear;
+}
+
+.resource-browser-page .shimmer-thumbnail {
+    aspect-ratio: 16 / 10;
+}
+.resource-browser-page .shimmer-info {
+    padding: 0.5rem 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.resource-browser-page .shimmer-line {
+    height: 10px;
+    border-radius: 4px;
+}
+.resource-browser-page .shimmer-title { height: 14px; width: 80%; }
+.resource-browser-page .shimmer-meta  { height: 10px; width: 60%; }
+.resource-browser-page .shimmer-badge { height: 16px; width: 40%; border-radius: 9999px; }
+.resource-browser-page .shimmer-stats { height: 10px; width: 50%; }
+.resource-browser-page .shimmer-actions {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.2rem;
+}
+.resource-browser-page .shimmer-btn {
+    height: 32px;
+    flex: 1;
+    border-radius: 30px;
+}
+.resource-browser-page .shimmer-menu {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+@keyframes resource-browser-shimmer {
+    0%   { background-position: -200px 0; }
+    100% { background-position: calc(200px + 100%) 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .resource-browser-page .shimmer-thumbnail,
+    .resource-browser-page .shimmer-line,
+    .resource-browser-page .shimmer-btn,
+    .resource-browser-page .shimmer-menu {
+        animation: none;
+        background: var(--shimmer-base);
+    }
+}
+
+/* ============================================================
+   NO DATA / LOAD MORE — scoped (was overriding common's .no-data)
+   ============================================================ */
+.resource-browser-page .no-data {
+    padding: 2rem;
+    grid-column: 1 / -1;
+}
+
+.resource-browser-page #load-more-container {
+    text-align: center;
+    margin: 1.5rem 0 2rem;
+}
+.resource-browser-page #load-more-btn {
+    padding: 0.6rem 2rem;
+    box-sizing: border-box;
+    border-radius: 30px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.resource-browser-page #load-more-btn:hover {
+    background: var(--accent);
+    color: #fff;
+}
+.resource-browser-page .loading-spinner-small {
+    display: inline-block;
+    padding: 0.6rem 1.5rem;
+    color: var(--text-muted);
+}
+
+/* ============================================================
+   RESPONSIVE BREAKPOINTS — scoped
+   ============================================================ */
+@media (max-width: 639px) {
+    .resource-browser-page { --header-height: 130px; }
+    .resource-browser-page .resource-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+    .resource-browser-page { --header-height: 130px; }
+    .resource-browser-page .resource-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.8rem;
+    }
+}
+@media (min-width: 1024px) {
+    .resource-browser-page { --header-height: 135px; }
+    .resource-browser-page .resource-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+    }
+}
+@media (min-width: 1440px) {
+    .resource-browser-page .resource-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 1.2rem;
+    }
+}
+
+/* ==========================================================================
+   EMBEDDED VIEWER — scoped to #viewer
+   ==========================================================================
+   INVARIANTS (do not violate):
+   1. #viewer-main is the window. Background colour + native scroll only.
+   2. .page-container is the ONLY interactive element (zoom/pan target).
+   3. Every page slot is sized natural × displayScale by JS (inline style).
+      A cover-to-canvas swap is a paint event, not a layout event.
+   4. Zoom/pan target .page-container only. Never #viewer-main.
+   5. Default: fit-to-width, X locked. JS adds .x-scroll when page > viewport.
+   ========================================================================== */
+
+#viewer { position: relative; }
+
+#viewer .viewer-container {
+    display: grid;
+    /* Rule 2: minmax(0, 1fr) forces the column to exact container width */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+        "header"
+        "searchbar"
+        "main"
+        "footer";
+
+    /* Rule 4: 100% (not 100vw) + 100dvh fallback.
+       Previously width: 100vw caused horizontal overflow on some mobile
+       builds (100vw > 100% when scrollbar is present in WebView).
+       100% resolves to parent (page wrapper) width = viewport = correct. */
+    height: 100vh;
+    height: 100dvh;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+    background: var(--bg-primary);
+    position: relative;
+}
+
+/* ---------- Header ---------- */
+#viewer .viewer-header {
+    grid-area: header;
+    min-width: 0;
+    position: relative;
+    display: block;
+    padding: calc(0.5rem + var(--safe-top)) calc(0.8rem + var(--safe-right))
+             0.5rem calc(0.8rem + var(--safe-left));
+    box-sizing: border-box;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    z-index: 30;
+    /* overflow: visible — hamburger dropdown is absolutely positioned
+       below the header; with hidden it was clipped. Header width is
+       already pinned by grid's minmax(0, 1fr), so nothing blows out. */
+    overflow: visible;
+}
+
+#viewer .viewer-header-main {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+#viewer .viewer-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-primary);
+    padding: 0 0.25rem;
+}
+
+#viewer .btn-icon {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.2rem 0.4rem;
+    min-height: 40px;
+    min-width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: background 0.15s;
+}
+#viewer .btn-icon:hover  { background: var(--bg-secondary); }
+#viewer .btn-icon:active { background: var(--border); }
+
+#viewer .btn-menu {
+    font-size: 1.4rem;
+    flex-shrink: 0;
+}
+
+#viewer .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.9rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    cursor: pointer;
+    min-height: 36px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+#viewer .btn-back:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+
+/* ---------- Dropdown menu (hamburger) ---------- */
+#viewer .viewer-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: calc(0.8rem + var(--safe-right));
+    min-width: 200px;
+    padding: 0.35rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-sizing: border-box;
+}
+#viewer .viewer-menu[hidden] { display: none; }
+
+#viewer .viewer-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.7rem;
+    width: 100%;
+    border: none;
+    background: none;
+    text-align: left;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--text-primary);
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.15s;
+}
+#viewer .viewer-menu-item:hover  { background: var(--bg-secondary); }
+#viewer .viewer-menu-item:active { background: var(--border); }
+#viewer .viewer-menu-item:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#viewer .viewer-menu-icon {
+    flex-shrink: 0;
+    width: 1.5rem;
+    text-align: center;
+    font-size: 1.05rem;
+    line-height: 1;
+}
+#viewer .viewer-menu-label { flex: 1; min-width: 0; }
+
+#viewer .viewer-menu-divider {
+    height: 1px;
+    background: var(--border-light, var(--border));
+    margin: 0.25rem 0.35rem;
+}
+
+/* ---------- Search bar ---------- */
+#viewer .search-bar {
+    grid-area: searchbar;
+    display: none;
+    align-items: center;
+    gap: 0.3rem;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 0.35rem calc(0.8rem + var(--safe-right))
+             0.35rem calc(0.8rem + var(--safe-left));
+    box-sizing: border-box;
+}
+#viewer .search-bar.active { display: flex; }
+#viewer .search-bar input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    padding: 0.35rem 0.6rem;
+    border-radius: 6px;
+    outline: none;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+}
+#viewer .search-bar input:focus { border-color: var(--accent); }
+#viewer .search-bar .search-results {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    min-width: 40px;
+    text-align: center;
+}
+#viewer .search-options {
+    display: flex;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+#viewer .search-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    cursor: pointer;
+}
+
+/* ---------- Main viewing area ---------- */
+#viewer .viewer-main {
+    grid-area: main;
+    position: relative;
+    box-sizing: border-box;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+
+    display: block;
+    padding: var(--page-gutter)
+             calc(var(--page-gutter) + var(--safe-right))
+             calc(var(--page-gutter) + var(--safe-bottom))
+             calc(var(--page-gutter) + var(--safe-left));
+
+    background: var(--bg-primary);
+
+    touch-action: pan-x pan-y;
+
+    pointer-events: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+#viewer .viewer-main.x-scroll {
+    overflow-x: auto;
+}
+
+#viewer .viewer-main .textLayer,
+#viewer .viewer-main .textLayer * {
+    -webkit-user-select: text;
+    user-select: text;
+    pointer-events: auto;
+}
+
+/* ---------- Page container ---------- */
+#viewer .page-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 auto;
+    width: fit-content;
+    min-width: min-content;
+    max-width: none;
+    padding: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+    pointer-events: auto;
+}
+
+#viewer .page-container .page,
+#viewer .page-container .cover {
+    display: block;
+    background: #ffffff;
+    /* Sharp corners. No wrapper. Sized inline by JS. */
+}
+
+#viewer .page-container canvas.page {
+    max-width: none;
+    height: auto;
+    -webkit-touch-callout: none;
+}
+
+#viewer .page-container img.page {
+    display: block;
+    background: #ffffff;
+    max-width: none;
+    max-height: none;
+    object-fit: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    user-select: none;
+}
+
+/* ---------- Text layer & search highlight ---------- */
+#viewer .textLayer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    color: transparent;
+    line-height: 1;
+    z-index: 2;
+}
+#viewer .textLayer span {
+    color: transparent;
+    position: absolute;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0% 0%;
+}
+#viewer .search-highlight {
+    position: absolute;
+    background: rgba(255, 255, 0, 0.4);
+    pointer-events: none;
+    z-index: 3;
+}
+#viewer .search-highlight.active {
+    background: rgba(255, 165, 0, 0.6);
+    outline: 1px solid orange;
+}
+
+/* ---------- Footer ---------- */
+#viewer .viewer-footer {
+    grid-area: footer;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    padding: 0.4rem calc(1rem + var(--safe-right))
+             calc(0.4rem + var(--safe-bottom))
+             calc(1rem + var(--safe-left));
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    z-index: 20;
+}
+#viewer .page-nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+#viewer .page-nav button,
+#viewer .zoom-controls button {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 0.2rem 0.7rem;
+    border-radius: 20px;
+    cursor: pointer;
+    min-height: 36px;
+    min-width: 36px;
+}
+#viewer .page-nav button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+#viewer .zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+#viewer #viewer-zoom-level {
+    min-width: 50px;
+    text-align: center;
+}
+
+/* ---------- Search panel ---------- */
+#viewer .outline-drawer[data-panel="search"] {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
+#viewer .search-panel-header {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-card);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+#viewer .search-panel-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    outline: none;
+}
+#viewer .search-panel-input:focus { border-color: var(--accent); }
+#viewer .search-panel-options {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+#viewer .search-panel-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    cursor: pointer;
+}
+#viewer .search-panel-count {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+#viewer .search-panel-results {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.5rem 0;
+}
+#viewer .search-panel-empty {
+    padding: 1.5rem 1rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-align: center;
+}
+#viewer .search-panel-group { margin-bottom: 0.5rem; }
+#viewer .search-panel-group-header {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+#viewer .search-panel-result {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background 0.15s;
+    line-height: 1.35;
+}
+#viewer .search-panel-result:hover  { background: var(--bg-secondary); }
+#viewer .search-panel-result.active {
+    background: var(--accent);
+    color: #fff;
+}
+#viewer .search-panel-snippet {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- More panel ---------- */
+#viewer .outline-drawer[data-panel="more"] { padding: 1rem; }
+#viewer .more-section { margin-bottom: 1.5rem; }
+#viewer .more-section h4 {
+    margin: 0 0 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+#viewer .more-info-list {
+    margin: 0;
+    font-size: 0.85rem;
+}
+#viewer .more-info-list dt {
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    font-weight: 500;
+}
+#viewer .more-info-list dt:first-child { margin-top: 0; }
+#viewer .more-info-list dd {
+    margin: 0.15rem 0 0;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+#viewer .more-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+#viewer .more-action-btn {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s;
+}
+#viewer .more-action-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+#viewer .more-hint {
+    padding: 0.6rem 0.75rem;
+    background: var(--bg-secondary);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+/* ---------- Outline tree ---------- */
+#viewer .outline-root { padding: 0.5rem 0; }
+#viewer .outline-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+#viewer .outline-nested { padding-left: 1.25rem; }
+#viewer .outline-item   { margin: 0; }
+
+#viewer .outline-row {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    min-height: 36px;
+    border-radius: 6px;
+    transition: background 0.15s;
+}
+#viewer .outline-row:hover { background: var(--bg-secondary); }
+
+#viewer .outline-toggle {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    cursor: pointer;
+    padding: 0;
+    border-radius: 4px;
+    line-height: 1;
+}
+#viewer .outline-toggle:hover {
+    color: var(--text-primary);
+    background: var(--border);
+}
+
+#viewer .outline-toggle-spacer {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+}
+
+#viewer .outline-link {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    padding: 0.4rem 0.5rem 0.4rem 0;
+    border: none;
+    background: none;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 4px;
+}
+#viewer .outline-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+#viewer .outline-link:active {
+    color: var(--accent);
+}
+
+/* ---------- Outline / Search / More DRAWER ---------- */
+#viewer .outline-drawer {
+    grid-area: main;
+    z-index: 40;
+    width: 80vw;
+    max-width: 320px;
+    min-width: 240px;
+    box-sizing: border-box;
+    background: var(--bg-card);
+    border-right: 1px solid var(--border);
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.12);
+    transform: translateX(-100%);
+    transition: transform 250ms cubic-bezier(0.4, 0.0, 0.2, 1);
+    overflow-y: auto;
+    overflow-x: hidden;
+    pointer-events: none;
+    padding: 0.5rem 0;
+    will-change: transform;
+}
+#viewer .outline-drawer.open {
+    transform: translateX(0);
+    pointer-events: auto;
+}
+#viewer .outline-drawer .outline-list .outline-list {
+    padding-left: 1rem;
+}
+#viewer .outline-drawer .outline-empty {
+    padding: 1.5rem 1rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-align: center;
+}
+#viewer .outline-drawer[data-panel="search"] input {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+#viewer .outline-drawer[data-panel="search"] .search-results {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+}
+
+/* ---------- Scrim ---------- */
+#viewer-drawer-scrim {
+    grid-area: main;
+    z-index: 35;
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms ease;
+}
+#viewer-drawer-scrim.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ---------- Loading ---------- */
+#viewer .loading-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: var(--text-muted);
+    z-index: 10;
+}
+#viewer .spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+#viewer .viewer-loading-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: 2rem;
+    color: var(--text-secondary, #888);
+    gap: 0.25rem;
+}
+#viewer .viewer-loading-dots span {
+    animation: viewer-dot-bounce 1.4s infinite ease-in-out both;
+    display: inline-block;
+}
+#viewer .viewer-loading-dots span:nth-child(1) { animation-delay: 0s; }
+#viewer .viewer-loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+#viewer .viewer-loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes viewer-dot-bounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40%           { transform: translateY(-0.5em); }
+}
+
+/* ---------- Error / unsupported ---------- */
+#viewer .error-container,
+#viewer .unsupported {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-primary);
+}
+#viewer .error-container .btn-secondary,
+#viewer .unsupported .btn-primary {
+    margin-top: 1rem;
+    display: inline-block;
+}
+
+/* ---------- File input ---------- */
+#viewer .file-input { display: none; }
+
+/* ---------- Page counter ---------- */
+#viewer .page-counter {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+#viewer .page-counter input[type="number"] {
+    width: 48px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    padding: 0.2rem 0;
+    font-size: 0.85rem;
+    min-height: 32px;
+    box-sizing: border-box;
+    -moz-appearance: textfield;
+}
+#viewer .page-counter input[type="number"]::-webkit-inner-spin-button,
+#viewer .page-counter input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+#viewer .page-counter label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0;
+    cursor: default;
+}
+
+/* ---------- Preview-mode CTA card ---------- */
+#viewer .viewer-preview-cta {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 3rem 1.5rem 5rem;
+    box-sizing: border-box;
+    width: 100%;
+}
+#viewer .viewer-preview-cta-inner {
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    padding: 2rem 1.75rem;
+    box-sizing: border-box;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+#viewer .viewer-preview-cta-icon {
+    font-size: 2.25rem;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+#viewer .viewer-preview-cta-title {
+    margin: 0 0 0.75rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+#viewer .viewer-preview-cta-body {
+    margin: 0 0 1.25rem;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+#viewer .viewer-preview-cta-btn {
+    display: inline-block;
+    padding: 0.6rem 1.25rem;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.05s ease;
+}
+#viewer .viewer-preview-cta-btn:hover         { filter: brightness(1.08); }
+#viewer .viewer-preview-cta-btn:active        { transform: translateY(1px); }
+#viewer .viewer-preview-cta-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---------- Blocked-preview placeholder ---------- */
+#viewer .page-container.preview-blocked {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 100%;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+#viewer .preview-blocked-placeholder {
+    position: relative;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+#viewer .viewer-preview-blocked {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.94) 0%,
+        rgba(245, 247, 250, 0.97) 100%
+    );
+    box-sizing: border-box;
+}
+#viewer .viewer-preview-blocked-inner {
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+    padding: 1.75rem 1.5rem;
+    box-sizing: border-box;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+#viewer .viewer-preview-blocked-icon {
+    font-size: 2.25rem;
+    line-height: 1;
+    margin-bottom: 0.65rem;
+}
+#viewer .viewer-preview-blocked-title {
+    margin: 0 0 0.6rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+#viewer .viewer-preview-blocked-body {
+    margin: 0 0 1.15rem;
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+#viewer .viewer-preview-blocked-btn {
+    display: inline-block;
+    padding: 0.6rem 1.25rem;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.05s ease;
+}
+#viewer .viewer-preview-blocked-btn:hover         { filter: brightness(1.08); }
+#viewer .viewer-preview-blocked-btn:active        { transform: translateY(1px); }
+#viewer .viewer-preview-blocked-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   MOBILE / TABLET ADJUSTMENTS
+   ========================================================================== */
+@media (max-width: 639px) {
+    #viewer .viewer-header {
+        padding-left: calc(0.4rem + var(--safe-left));
+        padding-right: calc(0.4rem + var(--safe-right));
+    }
+    #viewer .viewer-title { font-size: 0.9rem; }
+    #viewer .btn-icon {
+        min-height: 44px;
+        min-width: 44px;
+        font-size: 1.3rem;
+    }
+    #viewer .btn-menu { font-size: 1.5rem; }
+    #viewer .btn-back {
+        min-height: 40px;
+        font-size: 0.85rem;
+    }
+
+    #viewer .viewer-menu {
+        left: calc(0.4rem + var(--safe-left));
+        right: calc(0.4rem + var(--safe-right));
+        min-width: 0;
+    }
+
+    #viewer .viewer-main {
+        padding-left: calc(0.25rem + var(--safe-left));
+        padding-right: calc(0.25rem + var(--safe-right));
+        padding-bottom: calc(0.25rem + var(--safe-bottom));
+    }
+    #viewer .page-container { gap: 0.5rem; }
+
+    #viewer .viewer-footer {
+        padding-left: calc(0.6rem + var(--safe-left));
+        padding-right: calc(0.6rem + var(--safe-right));
+        font-size: 0.85rem;
+    }
+    #viewer .page-nav { gap: 0.6rem; }
+    #viewer .page-nav button,
+    #viewer .zoom-controls button {
+        min-height: 40px;
+        min-width: 40px;
+    }
+    #viewer #viewer-zoom-level {
+        min-width: 44px;
+        font-size: 0.85rem;
+    }
+    #viewer .search-bar input { font-size: 0.85rem; }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+    #viewer .outline-drawer {
+        width: 340px;
+        max-width: 40vw;
+    }
+}
+
+/* ==========================================================================
+   ACCESSIBILITY — reduced motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    #viewer .outline-drawer,
+    #viewer-drawer-scrim,
+    #viewer .viewer-header,
+    #viewer .viewer-footer {
+        transition: none;
+    }
+}
+
+/* ==========================================================================
+   ORIENTATION — landscape short screens
+   ========================================================================== */
+@media (orientation: landscape) and (max-height: 500px) {
+    #viewer .viewer-header {
+        padding-top: calc(0.3rem + var(--safe-top));
+        padding-bottom: 0.3rem;
+    }
+    #viewer .btn-icon {
+        min-height: 36px;
+        min-width: 36px;
+    }
+    #viewer .viewer-footer {
+        padding-top: 0.25rem;
+        padding-bottom: 0.25rem;
+    }
+}

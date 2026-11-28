@@ -1,0 +1,563 @@
+/* ==========================================================================
+   EXAM SETTINGS — page-specific styles
+   Root wrapper: .exam-settings-page (from <section class="page exam-settings-page">)
+   Requires common.css (tokens, header-row base, buttons, hidden, spin keyframe).
+   Adds: page-sticky fixed header, floating bottom card with multi-step wizard,
+   stepper, challenge/revision groups, inline loader, shimmer overlay fallback.
+
+   7-RULE COMPLIANCE
+   Rule 1: every selector prefixed with .exam-settings-page.
+   Rule 2: N/A (no grids).
+   Rule 3: layout containers box-sizing: border-box.
+   Rule 4: no 100vw/100vh.
+   Rule 5: no body/html targeting; theme overrides via .dark-theme ancestor.
+   Rule 6: sticky header overflow: visible.
+   Rule 7: shimmer tokens only; no raw colors in loader rules.
+   ========================================================================== */
+
+/* ---------- Shimmer overlay — Rule 7 compliant ---------- */
+.exam-settings-page .shimmer-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-primary);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.5s ease;
+}
+.exam-settings-page .shimmer-overlay .spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--shimmer-base);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+.exam-settings-page .shimmer-overlay .shimmer-text {
+    margin-top: 1rem;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-family: system-ui, sans-serif;
+}
+.exam-settings-page .shimmer-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ---------- Inline loader ---------- */
+.exam-settings-page .inline-loader {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+.exam-settings-page .inline-loader .spinner-sm {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+.exam-settings-page .inline-loader.hidden {
+    display: none;
+}
+
+/* ---------- Fixed header (page-sticky wrapper; .header-row* is in common) ---------- */
+.exam-settings-page .fixed-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 1rem;
+    overflow: visible; /* Rule 6: allows future dropdowns in header to escape */
+}
+
+/* Subject summary row */
+.exam-settings-page .header-row.bottom .subject-area {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+.exam-settings-page .header-row.bottom .subject-area .icon {
+    font-size: 1.8rem;
+}
+.exam-settings-page .header-row.bottom .subject-area .name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0;
+}
+.exam-settings-page .header-row.bottom .subject-area .topics {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+.exam-settings-page .header-row.bottom .stats {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+.exam-settings-page .header-row.bottom .stats span {
+    background: var(--bg-secondary);
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+}
+
+/* ---------- Floating bottom card ---------- */
+.exam-settings-page .bottom-card {
+    position: fixed;
+    top: auto;                    /* JS overrides to match header bottom */
+    bottom: 0;
+    left: 0;
+    right: 0;
+    box-sizing: border-box;
+    background: var(--bg-card);
+    border-top: 2px solid var(--accent);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.2);
+    padding: 1.5rem 1.5rem 1rem;
+    height: auto;
+    max-height: none;
+    overflow-y: auto;
+    z-index: 50;
+    transition: transform 0.3s ease, top 0.3s ease;
+    transform: translateY(0);
+}
+.exam-settings-page .bottom-card.closed {
+    transform: translateY(100%);
+}
+
+.exam-settings-page .card-step { display: none; }
+.exam-settings-page .card-step.active {
+    display: block;
+    animation: exam-settings-fade-up 0.3s ease;
+}
+
+@keyframes exam-settings-fade-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ---------- Step 1: exam type chooser ---------- */
+.exam-settings-page .mode-option {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    box-sizing: border-box;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 0.75rem;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+.exam-settings-page .mode-option:hover {
+    border-color: var(--accent);
+    background: var(--bg-secondary);
+}
+.exam-settings-page .mode-option.selected {
+    border-color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.05);
+}
+.exam-settings-page .mode-option .icon { font-size: 1.8rem; }
+.exam-settings-page .mode-option .info { flex: 1; min-width: 0; }
+.exam-settings-page .mode-option .info .title { font-weight: 600; }
+.exam-settings-page .mode-option .info .desc  {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* ---------- Step 2: configuration ---------- */
+.exam-settings-page .config-group { margin-bottom: 1.2rem; }
+.exam-settings-page .config-group label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 0.4rem;
+    font-size: 0.9rem;
+}
+
+/* Question stepper */
+.exam-settings-page .question-stepper {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+.exam-settings-page .question-stepper button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+}
+.exam-settings-page .question-stepper button:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+.exam-settings-page .question-stepper input {
+    flex: 1;
+    width: 70%;
+    text-align: center;
+    font-size: 1.2rem;
+    padding: 0.5rem;
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    min-width: 60px;
+    transition: border-color 0.2s;
+}
+.exam-settings-page .question-stepper input.invalid {
+    border-color: var(--danger);
+}
+.exam-settings-page .question-stepper .max-hint {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-left: 0.5rem;
+    white-space: nowrap;
+}
+
+.exam-settings-page .validation-warning {
+    color: var(--danger);
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+    display: none;
+}
+.exam-settings-page .validation-warning.show { display: block; }
+
+/* Difficulty + challenge type button groups */
+.exam-settings-page .difficulty-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+.exam-settings-page .difficulty-group button {
+    flex: 1;
+    min-width: 80px;
+    padding: 0.5rem;
+    border-radius: 30px;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+}
+.exam-settings-page .difficulty-group button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+
+.exam-settings-page .challenge-type-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+.exam-settings-page .challenge-type-group button {
+    flex: 1;
+    padding: 0.5rem;
+    border-radius: 30px;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.exam-settings-page .challenge-type-group button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+
+/* ---------- Challenge extra panels ---------- */
+.exam-settings-page .challenge-extra {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    box-sizing: border-box;
+    background: var(--bg-secondary);
+    border-radius: var(--radius);
+    display: none;
+}
+.exam-settings-page .challenge-extra.show { display: block; }
+
+.exam-settings-page .challenge-extra input[type="email"] {
+    width: 100%;
+    padding: 0.5rem;
+    box-sizing: border-box;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-primary);
+}
+
+.exam-settings-page .challenge-extra .user-list {
+    max-height: 120px;
+    overflow-y: auto;
+    margin: 0.5rem 0;
+}
+.exam-settings-page .challenge-extra .user-list button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.5rem;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+}
+.exam-settings-page .challenge-extra .user-list button:hover {
+    background: var(--bg-card);
+}
+
+.exam-settings-page #invite-status {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+}
+
+/* ---------- Verification area ---------- */
+.exam-settings-page .verification-area {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    box-sizing: border-box;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: none;
+}
+.exam-settings-page .verification-area.show { display: block; }
+
+.exam-settings-page .verification-area .code-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+    flex-wrap: wrap;
+}
+.exam-settings-page .verification-area .code-row code {
+    background: var(--bg-secondary);
+    padding: 0.3rem 0.8rem;
+    border-radius: var(--radius-sm);
+    font-size: 1.1rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    font-family: monospace;
+}
+.exam-settings-page .verification-area .code-row .btn-sm {
+    padding: 0.2rem 0.6rem;
+    font-size: 0.8rem;
+    border-radius: 30px;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.exam-settings-page .verification-area .code-row .btn-sm:hover {
+    background: var(--border);
+}
+.exam-settings-page .verification-area .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+.exam-settings-page .verification-area .checkbox-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+}
+
+/* ---------- Action row (back / primary) ---------- */
+.exam-settings-page .action-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+}
+.exam-settings-page .action-row .btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 0.6rem 1rem;
+    border-radius: 30px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.exam-settings-page .action-row .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: 1px solid var(--accent);
+}
+.exam-settings-page .action-row .btn-primary:hover:not(:disabled) {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+}
+.exam-settings-page .action-row .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.exam-settings-page .action-row .btn-secondary {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+}
+.exam-settings-page .action-row .btn-secondary:hover {
+    background: var(--border);
+}
+
+/* ---------- Feature list (revision mode) ---------- */
+.exam-settings-page .feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0;
+}
+.exam-settings-page .feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0;
+    font-size: 0.9rem;
+}
+.exam-settings-page .feature-list li::before {
+    content: "✓";
+    color: var(--success);
+    font-weight: bold;
+}
+
+/* ---------- Join-by-code row ---------- */
+.exam-settings-page .join-code-row {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+.exam-settings-page .join-code-row p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+.exam-settings-page .join-code-row input {
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+}
+.exam-settings-page .join-code-row input:focus {
+    border-color: var(--accent);
+}
+
+/* ---------- Share-link area ---------- */
+.exam-settings-page .share-link-area {
+    margin-top: 0.75rem;
+    display: none;
+}
+.exam-settings-page .share-link-area label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+.exam-settings-page .share-link-area input {
+    font-family: monospace;
+    font-size: 0.9rem;
+    width: 100%;
+    padding: 0.5rem;
+    box-sizing: border-box;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-primary);
+}
+.exam-settings-page .share-link-area .btn-sm {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    padding: 0.3rem 0.8rem;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.exam-settings-page .share-link-area .btn-sm:hover {
+    background: var(--border);
+}
+
+/* ---------- Challenge status + code display ---------- */
+.exam-settings-page #challenge-status {
+    margin: 0.5rem 0;
+    font-weight: 500;
+}
+.exam-settings-page .challenge-code-display {
+    background: var(--bg-card);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    font-family: monospace;
+    font-size: 1.2rem;
+    text-align: center;
+    margin: 0.5rem 0;
+}
+.exam-settings-page .waiting-message {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+.exam-settings-page .challenge-actions {
+    margin-top: 0.5rem;
+}
+.exam-settings-page .challenge-actions .btn-sm {
+    margin-right: 0.5rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+    .exam-settings-page .bottom-card {
+        padding: 1rem;
+    }
+    .exam-settings-page .header-row.bottom .subject-area {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.3rem;
+    }
+    .exam-settings-page .header-row.bottom .stats {
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    .exam-settings-page .question-stepper input {
+        font-size: 1rem;
+        padding: 0.4rem;
+    }
+    .exam-settings-page .difficulty-group button {
+        min-width: 60px;
+        font-size: 0.85rem;
+    }
+    .exam-settings-page .action-row .btn {
+        min-width: 100px;
+        font-size: 0.9rem;
+    }
+    .exam-settings-page .mode-option {
+        padding: 0.5rem 0.75rem;
+    }
+    .exam-settings-page .mode-option .icon {
+        font-size: 1.4rem;
+    }
+    .exam-settings-page .verification-area .code-row {
+        gap: 0.3rem;
+    }
+}
+
+/* ---------- Dark theme tweaks ----------
+   Rule 5: no `body.dark-theme` refs. Common.css applies .dark-theme to <html>,
+   so `.dark-theme .exam-settings-page` matches when dark theme is active.
+   The .bottom-card / .difficulty-group overrides in the original were redundant
+   (already use tokens that auto-flip) — removed. Only the .mode-option.selected
+   tint differs between themes (0.05 → 0.15 for contrast), so it stays. */
+.dark-theme .exam-settings-page .mode-option.selected {
+    background: rgba(var(--accent-rgb), 0.15);
+}

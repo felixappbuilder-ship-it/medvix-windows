@@ -1,0 +1,709 @@
+/* ==========================================================================
+   LOGIN — page-specific styles
+   Root wrapper: .login-page (from <section class="page login-page">)
+
+   Requires common.css (tokens, buttons, .logo, .form-container base, inputs,
+   .error-message, .form-group, :where(header|footer) defaults).
+
+   Adds ONLY: page layout shell, sticky header, footer overrides, form-row,
+   reveal button, action button group, security note, Google Sign-In
+   button + "or" divider + account-linking modal + device-limit modal,
+   responsive.
+
+   7-RULE COMPLIANCE
+   Rule 1: every selector prefixed with .login-page.
+   Rule 2: N/A (no grids).
+   Rule 3: box-sizing: border-box on layout containers + inputs.
+   Rule 4: 100vh has 100dvh fallback.
+   Rule 5: --bg-input scoped to .login-page, not :root/.dark-theme bare;
+           redundant dark-theme overrides removed.
+   Rule 6: header is sticky (no dropdowns to protect).
+   Rule 7: N/A (no shimmer loaders on this page).
+   ========================================================================== */
+
+/* ---------- Page-scoped theme token ----------
+   Original set `--bg-input` inside a bare `.dark-theme { ... }` block,
+   which mutated the global theme scope. Now scoped to .login-page and
+   derived from standard tokens that already flip per theme. */
+.login-page {
+    --bg-input: var(--bg-primary);
+}
+.dark-theme .login-page {
+    --bg-input: var(--bg-secondary);
+}
+
+/* ---------- Page container ----------
+   Previously bare — hijacked every page's .page-container. Now scoped. */
+.login-page .page-container {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-primary, #f8fafc);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    overflow: visible;
+}
+
+/* ---------- Sticky header ----------
+   Previously bare `header { ... }` — made EVERY page's <header> sticky.
+   Now scoped. Still matches the common :where(header:not([class])) default
+   from common.css (higher specificity wins where they differ). */
+.login-page header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    box-sizing: border-box;
+    background: var(--bg-secondary, #fff);
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    isolation: isolate;
+}
+
+.login-page header .logo {
+    gap: 0.75rem;
+    font-size: 1.25rem;
+}
+
+.login-page header .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 9999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 1.25rem;
+    line-height: 1;
+    transition: background 0.2s, border-color 0.2s;
+    color: var(--text-primary, #0f172a);
+}
+.login-page header .btn-outline:hover {
+    background: var(--bg-hover, #f1f5f9);
+    border-color: var(--text-muted, #94a3b8);
+    color: var(--text-primary, #0f172a);
+}
+
+/* Dark theme only overrides the box-shadow here — bg/border already
+   flip via tokens in the base rule above. All other dark-theme overrides
+   in the original were redundant and have been removed. */
+.dark-theme .login-page header {
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Main ----------
+   Previously bare — hijacked every <main>. Now scoped. */
+.login-page main {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+/* ---------- Form container ----------
+   Previously bare — overrode common's .form-container on every page.
+   Now scoped, keeps common's max-width: 450px / padding: 2rem. */
+.login-page .form-container {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 auto;
+    border-radius: var(--radius-lg, 16px);
+}
+
+/* ---------- Form row (remember + forgot) ---------- */
+.login-page .form-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.login-page .form-row label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary, #475569);
+    font-size: 0.95rem;
+    font-weight: normal;
+    margin-bottom: 0;
+}
+
+.login-page .form-row .btn-link {
+    background: transparent;
+    color: var(--accent, #2563eb);
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    transition: background 0.2s;
+    text-decoration: none;
+}
+.login-page .form-row .btn-link:hover {
+    background: var(--bg-hover, #f1f5f9);
+    text-decoration: underline;
+    color: var(--accent, #2563eb);
+}
+
+/* ---------- Form groups ----------
+   Previously bare — added `position: relative` to every .form-group on
+   every page (not just this one). Now scoped. */
+.login-page .form-group {
+    position: relative;
+}
+
+.login-page .form-group label {
+    margin-bottom: 0.4rem;
+    color: var(--text-primary, #0f172a);
+    font-size: 0.95rem;
+}
+
+.login-page .form-group input[type="text"],
+.login-page .form-group input[type="password"] {
+    padding: 0.7rem 2.5rem 0.7rem 1rem;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: var(--bg-input, #f8fafc);
+    font-size: 1rem;
+}
+
+.login-page .form-group input::placeholder {
+    color: var(--text-muted, #94a3b8);
+}
+
+.login-page .form-group input:focus {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* ---------- Reveal button ---------- */
+.login-page .reveal-btn {
+    position: absolute;
+    right: 0.75rem;
+    top: 70%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted, #94a3b8);
+    padding: 0.25rem;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: color 0.2s;
+}
+.login-page .reveal-btn:hover {
+    color: var(--text-primary, #0f172a);
+}
+
+/* ---------- Error messages ---------- */
+.login-page .error-message {
+    font-size: 0.8rem;
+    margin-top: 0.3rem;
+}
+
+/* ---------- Action buttons ---------- */
+.login-page .action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.login-page .action-buttons .btn-primary {
+    padding: 0.75rem 1.5rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: background 0.2s, transform 0.1s;
+}
+.login-page .action-buttons .btn-primary:hover:not(:disabled) {
+    transform: scale(1.01);
+}
+
+.login-page .action-buttons .btn-secondary {
+    padding: 0.75rem 1.5rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 1rem;
+    background: transparent;
+    color: var(--text-primary, #0f172a);
+}
+.login-page .action-buttons .btn-secondary:hover:not(:disabled) {
+    background: var(--bg-hover, #f1f5f9);
+}
+
+/* ---------- Security note ---------- */
+.login-page .security-note {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border, #e2e8f0);
+    font-size: 0.75rem;
+    color: var(--text-muted, #94a3b8);
+    text-align: center;
+}
+
+/* ---------- Footer ----------
+   Previously bare — hijacked every <footer>. Now scoped. */
+.login-page footer {
+    flex-shrink: 0;
+    padding: 1.5rem 1rem;
+    box-sizing: border-box;
+}
+
+.login-page footer .btn-text {
+    background: transparent;
+    border: 1.5px solid var(--border, #e2e8f0);
+    border-radius: 9999px;
+    padding: 0.6rem 1.8rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-primary, #0f172a);
+    transition: background 0.2s, border-color 0.2s, transform 0.1s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.login-page footer .btn-text:hover {
+    background: var(--bg-hover, #f1f5f9);
+    border-color: var(--text-muted, #94a3b8);
+    transform: scale(1.02);
+    color: var(--text-primary, #0f172a);
+}
+
+/* ==========================================================================
+   GOOGLE SIGN-IN
+   ========================================================================== */
+.login-page .google-signin-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 0.5rem;
+    transition: opacity 0.15s ease;
+}
+.login-page .google-signin-container iframe {
+    margin: 0 auto;
+    max-width: 100%;
+}
+
+.login-page .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1rem 0 1.25rem;
+    color: var(--text-muted, #94a3b8);
+    font-size: 0.85rem;
+    text-transform: lowercase;
+}
+.login-page .auth-divider::before,
+.login-page .auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border, #e2e8f0);
+}
+
+/* ==========================================================================
+   SHARED MODAL SHELL
+   Applies to both #google-link-modal and #device-limit-modal.
+   ========================================================================== */
+.login-page #google-link-modal,
+.login-page #device-limit-modal {
+    position: fixed;
+    inset: 0;
+    background: var(--overlay);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+.login-page #google-link-modal[style*="flex"],
+.login-page #device-limit-modal[style*="flex"] {
+    display: flex !important;
+}
+
+.login-page #google-link-modal .modal,
+.login-page #device-limit-modal .modal {
+    background: var(--bg-card, #fff);
+    border-radius: var(--radius, 12px);
+    max-width: 460px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 1.5rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: login-modal-fade 0.25s ease;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+}
+@keyframes login-modal-fade {
+    0%   { opacity: 0; transform: scale(0.95) translateY(10px); }
+    100% { opacity: 1; transform: scale(1)    translateY(0);    }
+}
+
+/* ==========================================================================
+   GOOGLE ACCOUNT-LINKING MODAL
+   ========================================================================== */
+.login-page #google-link-modal .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+.login-page #google-link-modal .modal-header h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+.login-page #google-link-modal .modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--text-muted, #94a3b8);
+    padding: 0.2rem 0.4rem;
+    line-height: 1;
+    transition: color 0.2s;
+}
+.login-page #google-link-modal .modal-close:hover {
+    color: var(--text-primary, #0f172a);
+}
+
+.login-page #google-link-modal .modal-body p {
+    margin-bottom: 0.75rem;
+    color: var(--text-secondary, #475569);
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+.login-page #google-link-modal .modal-body strong {
+    color: var(--text-primary, #0f172a);
+}
+.login-page #google-link-modal .modal-body .form-group {
+    margin-top: 1rem;
+}
+.login-page #google-link-modal .modal-body .form-group label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--text-primary, #0f172a);
+}
+.login-page #google-link-modal .modal-body .form-group input {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    box-sizing: border-box;
+    border-radius: 8px;
+    border: 1px solid var(--border, #e2e8f0);
+    background: var(--bg-input);
+    color: var(--text-primary, #0f172a);
+    font-size: 1rem;
+}
+.login-page #google-link-modal .modal-body .form-group input:focus {
+    outline: none;
+    border-color: var(--accent, #2563eb);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.login-page #google-link-modal .error-message {
+    font-size: 0.78rem;
+    margin-top: 0.25rem;
+    color: var(--danger, #ef4444);
+}
+
+.login-page #google-link-modal .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1.2rem;
+}
+
+/* ==========================================================================
+   DEVICE LIMIT MODAL
+   ========================================================================== */
+.login-page #device-limit-title {
+    margin: 0 0 0.75rem 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary, #0f172a);
+}
+
+.login-page #device-limit-message {
+    color: var(--text-secondary, #475569);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    margin-bottom: 1rem;
+}
+.login-page #device-limit-message p {
+    margin-bottom: 0.5rem;
+}
+.login-page #device-limit-message p:last-child {
+    margin-bottom: 0;
+}
+.login-page #device-limit-message strong {
+    color: var(--text-primary, #0f172a);
+}
+
+.login-page .device-limit-options {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0 0;
+}
+.login-page .device-limit-options li {
+    position: relative;
+    padding-left: 1.25rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.92rem;
+    color: var(--text-secondary, #475569);
+}
+.login-page .device-limit-options li::before {
+    content: '•';
+    position: absolute;
+    left: 0.25rem;
+    color: var(--accent, #2563eb);
+    font-weight: 700;
+}
+.login-page .device-limit-options strong {
+    color: var(--text-primary, #0f172a);
+}
+
+/* ---------- Device list ---------- */
+.login-page .device-limit-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem 0;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg-input);
+    box-sizing: border-box;
+}
+
+.login-page .device-limit-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+}
+.login-page .device-limit-item:last-child {
+    border-bottom: none;
+}
+
+.login-page .device-limit-info {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.login-page .device-limit-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-primary, #0f172a);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    word-break: break-word;
+}
+
+.login-page .device-limit-meta {
+    font-size: 0.78rem;
+    color: var(--text-muted, #94a3b8);
+    margin-top: 0.15rem;
+    word-break: break-word;
+}
+
+.login-page .device-limit-actions {
+    flex-shrink: 0;
+}
+
+.login-page .device-current {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    background: rgba(var(--accent-rgb), 0.12);
+    color: var(--accent, #2563eb);
+}
+
+.login-page .device-current-note {
+    font-size: 0.75rem;
+    color: var(--text-muted, #94a3b8);
+    font-style: italic;
+}
+
+.login-page .btn-remove-device {
+    background: transparent;
+    border: 1.5px solid var(--danger, #ef4444);
+    color: var(--danger, #ef4444);
+    border-radius: 9999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+.login-page .btn-remove-device:hover:not(:disabled) {
+    background: var(--danger, #ef4444);
+    color: #fff;
+}
+.login-page .btn-remove-device:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ---------- Upgrade path section ---------- */
+.login-page .device-limit-upgrade-section {
+    margin-top: 0.5rem;
+}
+
+.login-page .device-limit-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.75rem 0;
+    color: var(--text-muted, #94a3b8);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.login-page .device-limit-divider::before,
+.login-page .device-limit-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border, #e2e8f0);
+}
+
+.login-page .device-limit-upgrade-note {
+    margin: 0 0 0.75rem 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary, #475569);
+    line-height: 1.5;
+    text-align: center;
+}
+
+.login-page #device-limit-upgrade {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.7rem 1.2rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    background: var(--accent, #2563eb);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+.login-page #device-limit-upgrade:hover {
+    background: var(--accent-dark, #1d4ed8);
+    transform: scale(1.01);
+}
+
+/* ---------- Shared modal buttons ---------- */
+.login-page #google-link-modal .modal-footer .btn-primary,
+.login-page #google-link-modal .modal-footer .btn-secondary,
+.login-page #device-limit-modal .modal-actions .btn-primary,
+.login-page #device-limit-modal .modal-actions .btn-secondary {
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.login-page #google-link-modal .modal-footer .btn-primary,
+.login-page #device-limit-modal .modal-actions .btn-primary {
+    background: var(--accent, #2563eb);
+    color: #fff;
+    border: none;
+}
+.login-page #google-link-modal .modal-footer .btn-primary:hover:not(:disabled),
+.login-page #device-limit-modal .modal-actions .btn-primary:hover:not(:disabled) {
+    background: var(--accent-dark, #1d4ed8);
+}
+.login-page #google-link-modal .modal-footer .btn-primary:disabled,
+.login-page #device-limit-modal .modal-actions .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.login-page #google-link-modal .modal-footer .btn-secondary,
+.login-page #device-limit-modal .modal-actions .btn-secondary {
+    background: var(--bg-secondary, #f1f5f9);
+    color: var(--text-primary, #0f172a);
+    border: 1px solid var(--border, #e2e8f0);
+}
+.login-page #google-link-modal .modal-footer .btn-secondary:hover,
+.login-page #device-limit-modal .modal-actions .btn-secondary:hover {
+    background: var(--border, #e2e8f0);
+}
+
+.login-page #device-limit-modal .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+/* ==========================================================================
+   DARK-THEME OVERRIDES
+   The original file had ~90% redundant dark-theme overrides because every
+   base rule already uses tokens that flip in dark mode. Only the modal
+   box-shadow genuinely differs and would need an override — but since
+   box-shadow in the base rule is theme-agnostic for these modals, no
+   dark-specific overrides are needed at all here.
+   (Kept as a documented comment so future maintainers know this was
+   audited, not missed.)
+   ========================================================================== */
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+    .login-page header {
+        padding: 0.75rem 1rem;
+    }
+    .login-page header .logo span {
+        font-size: 1rem;
+    }
+    .login-page .form-container {
+        margin: 1.5rem 1rem;
+        padding: 1.5rem;
+        box-sizing: border-box;
+    }
+    .login-page .form-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .login-page #google-link-modal .modal,
+    .login-page #device-limit-modal .modal {
+        padding: 1.25rem;
+    }
+    .login-page .device-limit-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .login-page .device-limit-actions {
+        width: 100%;
+    }
+    .login-page .btn-remove-device {
+        width: 100%;
+        text-align: center;
+    }
+}

@@ -1,0 +1,253 @@
+<section
+  class="page exam-settings-page"
+  data-page="exam-settings"
+  data-script="/scripts/pages/exam-settings.js"
+  data-style="/css/exam-settings.css"
+  data-title="Configure Exam"
+  data-auth="required"
+  data-cache="true"
+  data-transition="fade"
+>
+  <!-- ============================================================ -->
+  <!--  SHIMMER SKELETON                                            -->
+  <!-- ============================================================ -->
+  <div id="shimmer-skeleton" style="position:fixed; top:0; left:0; right:0; bottom:0; z-index:9999; background:#1a1a2e; display:flex; flex-direction:column; padding:0.5rem 1rem;">
+    <!-- (Shimmer HTML unchanged, but can be kept) -->
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid #333; margin-bottom:0.3rem;">
+      <div style="display:flex; align-items:center; gap:0.75rem;">
+        <div style="width:32px; height:32px; border-radius:6px; background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite;"></div>
+        <div style="width:80px; height:20px; border-radius:4px; background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite;"></div>
+        <div style="width:60px; height:20px; border-radius:4px; background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite;"></div>
+      </div>
+      <div style="width:40px; height:40px; border-radius:50%; background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite;"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:0.5rem;">
+      <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+        <div style="width:40px; height:40px; border-radius:50%; background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite;"></div>
+        <div style="width:120px; height:24px; border-radius:4px; background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite;"></div>
+        <div style="width:160px; height:18px; border-radius:4px; background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite;"></div>
+      </div>
+      <div style="display:flex; gap:1rem;">
+        <div style="width:60px; height:24px; border-radius:9999px; background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite;"></div>
+        <div style="width:60px; height:24px; border-radius:9999px; background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite;"></div>
+      </div>
+    </div>
+    <!-- Bottom card skeleton -->
+    <div style="flex:1; display:flex; align-items:center; justify-content:center; margin-top:2rem;">
+      <div style="width:90%; max-width:400px; background:#2a2a3e; border-radius:24px; padding:1.5rem; border:1px solid #444;">
+        <div style="width:60%; height:28px; margin:0 auto 1rem; background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite; border-radius:4px;"></div>
+        <div style="height:50px; border-radius:var(--radius); background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite; margin-bottom:0.75rem;"></div>
+        <div style="height:50px; border-radius:var(--radius); background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite; margin-bottom:0.75rem;"></div>
+        <div style="height:50px; border-radius:var(--radius); background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite; margin-bottom:1.5rem;"></div>
+        <div style="height:44px; border-radius:30px; background:#3a3a4e; background:linear-gradient(90deg, #3a3a4e 25%, #555 50%, #3a3a4e 75%); background-size:200px 100%; animation:shimmer 1.5s infinite;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!--  REAL CONTENT (hidden until loaded)                         -->
+  <!-- ============================================================ -->
+  <div id="main-content" style="display: none;">
+    <!-- Fixed Header (2 rows) -->
+    <header class="fixed-header" id="fixedHeader">
+      <div class="header-row top">
+        <div class="left-group">
+          <button id="backBtn" class="btn-text">← Subjects</button>
+        </div>
+        <div class="right-group">
+          <button id="themeToggle" class="btn-outline">🌓</button>
+        </div>
+      </div>
+      <div class="header-row bottom">
+        <div class="subject-area">
+          <span class="icon" id="subject-icon">📚</span>
+          <span class="name" id="subject-name">Physiology</span>
+          <span class="topics" id="subject-topics">Respiratory • Cardiovascular • Renal</span>
+        </div>
+        <div class="stats" id="subject-stats">
+          <span id="stat-questions">50 questions</span>
+          <span id="stat-difficulty">Mixed</span>
+          <span id="stat-time">≈ 50 min</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Floating Bottom Card -->
+    <div class="bottom-card" id="bottomCard">
+      <!-- Step 1: Choose Exam Type -->
+      <div class="card-step active" id="step1">
+        <h3 style="margin-top: 0; text-align: center;">Choose Exam Type</h3>
+        <div class="mode-option" data-mode="standard">
+          <span class="icon">📝</span>
+          <div class="info">
+            <div class="title">Standard Exam</div>
+            <div class="desc">Real exam simulation</div>
+          </div>
+        </div>
+        <div class="mode-option" data-mode="challenge">
+          <span class="icon">👥</span>
+          <div class="info">
+            <div class="title">Community Challenge</div>
+            <div class="desc">Compete with other students</div>
+          </div>
+        </div>
+        <div class="mode-option" data-mode="revision">
+          <span class="icon">📖</span>
+          <div class="info">
+            <div class="title">Revision</div>
+            <div class="desc">Learn with explanations</div>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-primary" id="continue-btn">Continue →</button>
+        </div>
+        <!-- Join by code section -->
+        <div class="join-code-row">
+          <p>Have a challenge code?</p>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" id="join-code-input" placeholder="Enter code" style="flex:1; max-width:200px; padding:0.5rem; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg-card); color:var(--text-primary);">
+            <button id="join-code-btn" class="btn btn-primary" style="flex:0; padding:0.5rem 1rem;">Join</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2-join: Join Challenge -->
+      <div class="card-step" id="step2-join">
+        <h3 style="margin-top: 0; text-align: center;">🔗 Join Challenge</h3>
+        <div class="challenge-code-display" id="join-code-display">---</div>
+        <p id="join-status" style="color:var(--text-secondary); font-size:0.9rem; text-align: center;"></p>
+        <div class="action-row">
+          <button class="btn btn-secondary back-btn">← Back</button>
+          <button class="btn btn-primary" id="join-start-btn">Join & Start</button>
+        </div>
+      </div>
+
+      <!-- Step 2a: Standard Exam Configuration -->
+      <div class="card-step" id="step2-standard">
+        <h3 style="margin-top: 0;">📝 Standard Exam</h3>
+        <div class="config-group">
+          <label>Questions</label>
+          <div class="question-stepper">
+            <button class="qty-dec">−</button>
+            <input type="number" id="std-qty" value="50" min="1">
+            <button class="qty-inc">+</button>
+            <span class="max-hint" id="std-max-hint">max 100</span>
+          </div>
+          <div class="validation-warning" id="std-warning">Number of questions exceeds available questions.</div>
+        </div>
+        <div class="config-group">
+          <label>Difficulty</label>
+          <div class="difficulty-group" id="std-difficulty">
+            <button data-diff="easy">Easy</button>
+            <button data-diff="mixed" class="active">Mixed</button>
+            <button data-diff="hard">Hard</button>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-secondary back-btn">← Back</button>
+          <button class="btn btn-primary start-exam-btn">▶ Start Exam</button>
+        </div>
+      </div>
+
+      <!-- Step 2b: Community Challenge Configuration -->
+      <div class="card-step" id="step2-challenge">
+        <h3 style="margin-top: 0;">👥 Community Challenge</h3>
+        <div class="config-group">
+          <label>Questions</label>
+          <div class="question-stepper">
+            <button class="qty-dec">−</button>
+            <input type="number" id="challenge-qty" value="50" min="1">
+            <button class="qty-inc">+</button>
+            <span class="max-hint" id="challenge-max-hint">max 100</span>
+          </div>
+          <div class="validation-warning" id="challenge-warning">Number of questions exceeds available questions.</div>
+        </div>
+        <div class="config-group">
+          <label>Challenge Type</label>
+          <div class="challenge-type-group" id="challenge-type">
+            <button data-type="friend" class="active">Friend</button>
+            <button data-type="anyone">Anyone Online</button>
+          </div>
+        </div>
+        <!-- Friend challenge extra -->
+        <div class="challenge-extra show" id="friend-extra">
+          <label>Enter friend's email:</label>
+          <input type="email" id="invite-friend-input" placeholder="friend@example.com">
+          <div class="action-row" style="margin-top:0.5rem;">
+            <button class="btn btn-secondary" id="send-invite-btn">Send Invite</button>
+            <button class="btn btn-secondary" id="cancel-invite-btn">Cancel</button>
+          </div>
+          <div id="invite-status" style="margin-top:0.5rem; font-size:0.85rem;"></div>
+          <div id="challenge-status" style="margin-top:0.5rem;"></div>
+          <div class="challenge-code-display" id="challenge-code-display">---</div>
+          <div class="waiting-message" id="waiting-message">⏳ Waiting for opponent...</div>
+          <div class="challenge-actions" id="challenge-actions" style="display:none;">
+            <button class="btn-sm" id="copy-challenge-code-btn">📋 Copy Code</button>
+            <button class="btn-sm" id="share-challenge-code-btn">📤 Share Code</button>
+          </div>
+          <!-- shareable link area -->
+          <div class="share-link-area" id="share-link-area">
+            <label>Share this link:</label>
+            <div style="display:flex; gap:0.5rem; margin-top:0.25rem;">
+              <input type="text" id="share-link-input" readonly>
+              <button class="btn-sm" id="copy-share-link-btn">📋 Copy</button>
+            </div>
+          </div>
+        </div>
+        <!-- Anyone online extra -->
+        <div class="challenge-extra" id="anyone-extra">
+          <label>Invitations</label>
+          <div id="invitation-list" class="user-list">
+            <p style="color:var(--text-muted);">No pending invitations.</p>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-secondary" id="refresh-invitations">🔄 Refresh</button>
+            <button class="btn btn-secondary" id="create-group-btn">Create Group Challenge</button>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-secondary back-btn">← Back</button>
+          <button class="btn btn-primary start-exam-btn" id="challenge-start-btn">Create Challenge →</button>
+        </div>
+      </div>
+
+      <!-- Step 2c: Revision Configuration -->
+      <div class="card-step" id="step2-revision">
+        <h3 style="margin-top: 0;">📖 Revision</h3>
+        <div class="config-group">
+          <label>Questions</label>
+          <div class="question-stepper">
+            <button class="qty-dec">−</button>
+            <input type="number" id="rev-qty" value="30" min="1">
+            <button class="qty-inc">+</button>
+            <span class="max-hint" id="rev-max-hint">max 100</span>
+          </div>
+          <div class="validation-warning" id="rev-warning">Number of questions exceeds available questions.</div>
+        </div>
+        <div class="config-group">
+          <label>Difficulty</label>
+          <div class="difficulty-group" id="rev-difficulty">
+            <button data-diff="easy">Easy</button>
+            <button data-diff="mixed" class="active">Mixed</button>
+            <button data-diff="hard">Hard</button>
+          </div>
+        </div>
+        <ul class="feature-list">
+          <li>Instant marking</li>
+          <li>Answer shown</li>
+          <li>Explanation shown</li>
+        </ul>
+        <div class="action-row">
+          <button class="btn btn-secondary back-btn">← Back</button>
+          <button class="btn btn-primary start-exam-btn">▶ Start Revision</button>
+        </div>
+      </div>
+    </div><!-- end bottom-card -->
+  </div><!-- end main-content -->
+
+  <!-- Inline spinner (for backend requests) -->
+  <div id="inline-spinner" style="display:none; position:fixed; bottom:20px; right:20px; background:var(--bg-card); padding:8px 12px; border-radius:30px; box-shadow:0 2px 10px rgba(0,0,0,0.2); z-index:999; align-items:center; gap:8px; font-size:0.9rem; color:var(--text-secondary);">
+    <div class="spinner-small"></div>
+    <span>Loading...</span>
+  </div>
+</section>

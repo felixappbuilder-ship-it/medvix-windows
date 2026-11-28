@@ -1,0 +1,295 @@
+<section class="page profile-page" data-page="profile" data-script="/scripts/pages/profile.js"
+  data-style="/css/profile.css" data-title="Profile" data-auth="required" data-cache="true" data-transition="fade">
+  <!-- ===== SHIMMER LOADER ===== -->
+  <div id="shimmer-loader">
+    <!-- Sticky header skeleton -->
+    <div class="shimmer-header">
+      <div class="shimmer-header-left">
+        <div class="shimmer-skeleton shimmer-logo"></div>
+        <div class="shimmer-skeleton shimmer-brand"></div>
+        <div class="shimmer-skeleton shimmer-header-btn"></div>
+      </div>
+      <div class="shimmer-header-right">
+        <div class="shimmer-skeleton shimmer-icon-btn"></div>
+      </div>
+    </div>
+    <!-- Sub-header row -->
+    <div class="shimmer-subheader">
+      <div class="shimmer-skeleton shimmer-title"></div>
+      <div class="shimmer-skeleton shimmer-status"></div>
+    </div>
+    <!-- Tabs skeleton -->
+    <div class="shimmer-tabs">
+      <div class="shimmer-skeleton shimmer-tab"></div>
+      <div class="shimmer-skeleton shimmer-tab"></div>
+      <div class="shimmer-skeleton shimmer-tab"></div>
+      <div class="shimmer-skeleton shimmer-tab"></div>
+      <div class="shimmer-skeleton shimmer-tab"></div>
+    </div>
+    <!-- Form skeletons -->
+    <div class="shimmer-container">
+      <div class="shimmer-form">
+        <div class="shimmer-skeleton shimmer-label"></div>
+        <div class="shimmer-skeleton shimmer-input"></div>
+        <div class="shimmer-skeleton shimmer-label"></div>
+        <div class="shimmer-skeleton shimmer-input"></div>
+        <div class="shimmer-skeleton shimmer-label"></div>
+        <div class="shimmer-skeleton shimmer-input"></div>
+        <div class="shimmer-row">
+          <div>
+            <div class="shimmer-skeleton shimmer-label" style="width:70px;"></div>
+            <div class="shimmer-skeleton shimmer-input-half"></div>
+          </div>
+          <div>
+            <div class="shimmer-skeleton shimmer-label" style="width:60px;"></div>
+            <div class="shimmer-skeleton shimmer-input-half"></div>
+          </div>
+        </div>
+        <div class="shimmer-skeleton shimmer-btn"></div>
+      </div>
+      <!-- Subscription card skeleton -->
+      <div class="shimmer-card">
+        <div class="shimmer-skeleton shimmer-card-title"></div>
+        <div class="shimmer-skeleton shimmer-card-line"></div>
+        <div class="shimmer-skeleton shimmer-card-line short"></div>
+      </div>
+      <!-- Spinner -->
+      <div class="shimmer-spinner"></div>
+      <p class="shimmer-loading-text">Loading your profile&hellip;</p>
+    </div>
+  </div>
+
+  <!-- ===== REAL CONTENT ===== -->
+  <div class="page-container">
+    <!-- Fixed Header (2 rows) -->
+    <header class="fixed-header">
+      <div class="header-row top">
+        <div class="left-group">
+          <button id="backSubjectsBtn" class="btn-text">← Subjects</button>
+        </div>
+        <div class="right-group">
+          <button id="themeToggle" class="btn-outline">🌓</button>
+        </div>
+      </div>
+      <div class="header-row bottom">
+
+        <div id="header-status"></div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-button active" data-tab="profile-tab">👤 Profile</button>
+        <button class="tab-button" data-tab="security-tab">🔐 Security</button>
+        <button class="tab-button" data-tab="devices-tab">📱 Devices</button>
+        <button class="tab-button" data-tab="preferences-tab">⚙️ Preferences</button>
+        <button class="tab-button" data-tab="stats-tab">📊 Perfomance</button>
+        <button class="tab-button" data-tab="storage-tab">💾 Storage</button>
+      </div>
+
+      <!-- Profile Tab -->
+      <div id="profile-tab" class="tab-content active">
+        <form id="profileForm" class="profile-form">
+          <div class="form-group">
+            <label for="full-name">Full name</label>
+            <input type="text" id="full-name" name="full-name" required>
+          </div>
+          <div class="form-group">
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" required>
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone number</label>
+            <input type="tel" id="phone" name="phone" required>
+            <small>Format: 07XX or 2547XX</small>
+          </div>
+          <div class="form-row">
+            <div class="form-group half">
+              <label for="institution">Institution</label>
+              <div class="institution-wrapper">
+                <input type="text" id="institution" name="institution" placeholder="Search institution..."
+                  autocomplete="off">
+                <div id="institution-dropdown" class="institution-dropdown"></div>
+              </div>
+            </div>
+            <div class="form-group half">
+              <label for="year-of-study">Year of study</label>
+              <select id="year-of-study">
+                <option value="">-- Select --</option>
+                <option value="1">1st year</option>
+                <option value="2">2nd year</option>
+                <option value="3">3rd year</option>
+                <option value="4">4th year</option>
+                <option value="5">5th year</option>
+                <option value="6">6th year</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </form>
+
+        <div class="subscription-card">
+          <h3>Subscription</h3>
+          <div id="subscription-info"></div>
+        </div>
+      </div>
+
+      <!-- Security Tab (Change Password) -->
+      <div id="security-tab" class="tab-content">
+        <h3>Change Password</h3>
+        <div class="form-group">
+          <label for="current-password">Current password</label>
+          <input type="password" id="current-password" autocomplete="current-password">
+        </div>
+        <div class="form-group">
+          <label for="new-password">New password</label>
+          <input type="password" id="new-password" autocomplete="new-password">
+          <small>8+ chars, upper, lower, number</small>
+        </div>
+        <div class="form-group">
+          <label for="confirm-password">Confirm new password</label>
+          <input type="password" id="confirm-password" autocomplete="new-password">
+        </div>
+        <button id="changePasswordBtn" class="btn-primary">Update Password</button>
+
+        <hr>
+        <h3>Data & Privacy</h3>
+        <button id="exportDataBtn" class="btn-secondary">📤 Export My Data</button>
+        <button id="deleteAccountBtn" class="btn-danger" style="background: #dc2626; color: white;">🗑️ Delete
+          Account</button>
+      </div>
+
+      <!-- Devices Tab -->
+      <div id="devices-tab" class="tab-content">
+        <div class="devices-header">
+          <h3>Your Devices</h3>
+          <div class="devices-actions-bar">
+            <button id="refreshDevicesBtn" type="button" class="btn-secondary btn-small">
+              ↻ Refresh
+            </button>
+            <button id="logoutAllDevicesBtn" type="button" class="btn-secondary btn-small">
+              Sign out other devices
+            </button>
+          </div>
+        </div>
+        <p id="devices-summary" class="devices-summary"></p>
+        <div id="devices-list" class="devices-list"></div>
+      </div>
+
+      <!-- Preferences Tab -->
+      <div id="preferences-tab" class="tab-content">
+        <h3>Appearance</h3>
+        <div class="form-group">
+          <label for="theme-select">Theme</label>
+          <select id="theme-select">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="auto">Auto (follow system)</option>
+          </select>
+        </div>
+
+        <h3>Notifications</h3>
+        <div class="form-group checkbox">
+          <label>
+            <input type="checkbox" id="notifications"> Exam reminders
+          </label>
+        </div>
+
+        <h3>Data Usage</h3>
+        <div class="form-group checkbox">
+          <label>
+            <input type="checkbox" id="sync-mobile"> Sync on mobile data
+          </label>
+        </div>
+        <div class="form-group">
+          <label for="cache-size">Cache size</label>
+          <select id="cache-size">
+            <option value="500mb">500 MB</option>
+            <option value="1gb">1 GB</option>
+            <option value="2gb">2 GB</option>
+            <option value="unlimited">Unlimited</option>
+          </select>
+        </div>
+
+        <button id="savePreferencesBtn" class="btn-primary">Save Preferences</button>
+      </div>
+
+      <!-- Statistics Tab -->
+      <div id="stats-tab" class="tab-content">
+        <h3>Your Learning Statistics</h3>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-label">Exams taken</span>
+            <span class="stat-value" id="total-exams">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Questions answered</span>
+            <span class="stat-value" id="total-questions">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Average score</span>
+            <span class="stat-value" id="avg-score">—</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Total study time</span>
+            <span class="stat-value" id="study-time">0h</span>
+          </div>
+        </div>
+        <button id="viewAnalyticsBtn" class="btn-secondary">View Detailed Analytics →</button>
+      </div>
+      <!-- Storage Tab -->
+      <div id="storage-tab" class="tab-content">
+        <h3>Storage</h3>
+
+        <div class="storage-card">
+          <div class="storage-row">
+            <span class="storage-label">Writing new files to</span>
+            <span class="storage-value" id="storage-current-root">—</span>
+          </div>
+          <div class="storage-row">
+            <span class="storage-label">Path</span>
+            <code class="storage-path" id="storage-current-path">—</code>
+          </div>
+          <div class="storage-row">
+            <span class="storage-label">Used by MedVix</span>
+            <span class="storage-value" id="storage-usage">—</span>
+          </div>
+        </div>
+
+        <h3>Available locations</h3>
+        <p class="storage-hint">
+          New downloads go to the location marked <strong>Current</strong>.
+          Choose another location to switch, or move existing content to it.
+        </p>
+        <div id="storage-roots-list" class="storage-roots-list">
+          <p class="storage-hint">Detecting storage locations…</p>
+        </div>
+
+        <div id="storage-migration-panel" class="storage-migration-panel" hidden>
+          <h3>Moving content…</h3>
+          <div class="storage-migration-bar">
+            <div class="storage-migration-fill" id="storage-migration-fill"></div>
+          </div>
+          <p class="storage-migration-status" id="storage-migration-status">Preparing…</p>
+          <button id="cancelMigrationBtn" class="btn-secondary">Cancel</button>
+        </div>
+
+        <hr>
+
+        <h3>Delete all data</h3>
+        <p class="storage-hint">
+          Removes all downloads, cached content, notes, and local settings
+          from this device. Your account on the server is not affected.
+        </p>
+        <button id="deleteAllDataBtn" class="btn-danger">
+          Delete all data
+        </button>
+      </div>
+    </main>
+
+    <footer>
+      <button id="backToSubjectsFooterBtn" class="btn-text">← Back to Subjects</button>
+    </footer>
+  </div>
+</section>

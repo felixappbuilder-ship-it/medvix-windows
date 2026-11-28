@@ -1,0 +1,60 @@
+<section
+  class="page locked-page"
+  data-page="locked"
+  data-script="/scripts/pages/locked.js"
+  data-style="/css/locked.css"
+  data-title="Account Locked"
+  data-auth="none"
+  data-cache="true"
+  data-transition="fade"
+>
+  <div class="locked-container">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <h1>Account Locked</h1>
+
+      <div class="reason-box">
+        <p id="lock-reason" class="reason"></p>
+      </div>
+
+      <div class="lock-details">
+        <p id="lock-timestamp"></p>
+        <p><strong>Lock duration:</strong> <span id="lock-duration"></span></p>
+        <p><strong>Device fingerprint:</strong> <code id="device-fp"></code></p>
+      </div>
+
+      <div class="prevention-tips">
+        <h3>❓ Why did this happen?</h3>
+        <p>MedVix has a zero‑tolerance policy against time manipulation. Changing your device's
+          date or time to extend a trial or subscription is automatically detected and results in an
+          immediate, permanent lock.</p>
+        <p>To prevent this in future:</p>
+        <ul>
+          <li>Keep your device time set to automatic</li>
+          <li>Never use apps that alter system time</li>
+          <li>Use the app exactly as intended</li>
+        </ul>
+      </div>
+
+      <div class="support-section">
+        <h3>📞 Need help?</h3>
+        <p>Contact support to request account unlock:</p>
+        <div class="support-buttons">
+          <button id="emailSupportBtn" class="btn-primary">✉️ Email Support</button>
+          <button id="callSupportBtn" class="btn-secondary">📱 Call 0720420855</button>
+        </div>
+        <p class="small">Include your device fingerprint and the reason shown above.</p>
+      </div>
+
+      <hr>
+
+      <div class="danger-zone">
+        <h3>⚠️ Clear Local Data</h3>
+        <p>Only use this if instructed by support. This will remove all locally stored exams and settings.</p>
+        <button id="clearDataBtn" class="btn-danger">🗑️ Clear Local Data</button>
+      </div>
+
+      <button id="homeBtn" class="btn-text">← Return to Home</button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,951 @@
+/* ==========================================================================
+   SUBSCRIPTION — page-specific styles
+   Root wrapper: .subscription-page
+   (from <section class="page subscription-page">)
+
+   Requires common.css (reset, tokens, buttons base, .hidden, utilities,
+   --shimmer-base, --shimmer-highlight, --success-rgb, --danger-rgb).
+
+   Original file duplicated the entire .sub-header block THREE times.
+   This consolidation keeps one canonical copy of every rule.
+
+   7-RULE COMPLIANCE
+   Rule 1: every selector prefixed with .subscription-page (~75 selectors)
+           — including the previously-bare shared-class overrides
+           (.btn-text/.btn-outline/.btn-primary/.btn-secondary) and the
+           colliding top-level IDs (#shimmer-content / #real-content).
+   Rule 2: every grid template uses minmax with a 100%-cap floor guard
+           (minmax(min(Npx, 100%), 1fr) or repeat(2, minmax(0, 1fr))).
+   Rule 3: common's universal reset already handles box-sizing — no
+           redundant per-container declarations needed.
+   Rule 4: N/A (no viewport units).
+   Rule 5: .btn-* overrides, sub-header chrome, and all page-specific
+           classes scoped. Theme overrides via .dark-theme ancestor.
+   Rule 6: .sub-header overflow: visible (defensive for future dropdowns).
+   Rule 7: shimmer uses var(--shimmer-base) / var(--shimmer-highlight);
+           keyframe namespaced subscription-shimmer; reduced-motion guard.
+           NOTE: previous @keyframes shimmer no longer exists in common.css
+           — shimmer was DEAD. Fixed.
+   ========================================================================== */
+
+/* ================================================================
+   SHIMMER SKELETON
+   #shimmer-content / #real-content collide with payment, pdf-settings,
+   ai, subject-specific, and subjects pages (all use the same IDs at
+   section level). Scoped here.
+   ================================================================ */
+.subscription-page #shimmer-content { display: block; }
+.subscription-page #real-content    { display: none; }
+
+.subscription-page .shimmer-header {
+    padding: 0.5rem 1rem;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+}
+.subscription-page .shimmer-header-top,
+.subscription-page .shimmer-header-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.subscription-page .shimmer-header-bottom { margin-top: 0.5rem; }
+
+.subscription-page .shimmer-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Shared shimmer background helper (applied to every skeleton block) */
+.subscription-page .shimmer-logo-icon,
+.subscription-page .shimmer-logo-text,
+.subscription-page .shimmer-btn-sm,
+.subscription-page .shimmer-title-large,
+.subscription-page .shimmer-status,
+.subscription-page .shimmer-line,
+.subscription-page .shimmer-btn,
+.subscription-page .shimmer-banner,
+.subscription-page .shimmer-payment-info,
+.subscription-page .shimmer-device-chip {
+    background: linear-gradient(
+        90deg,
+        var(--shimmer-base)      25%,
+        var(--shimmer-highlight) 50%,
+        var(--shimmer-base)      75%
+    );
+    background-size: 200px 100%;
+    animation: subscription-shimmer 1.5s infinite linear;
+    border-radius: 4px;
+}
+
+@keyframes subscription-shimmer {
+    0%   { background-position: -200px 0; }
+    100% { background-position: calc(200px + 100%) 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .subscription-page .shimmer-logo-icon,
+    .subscription-page .shimmer-logo-text,
+    .subscription-page .shimmer-btn-sm,
+    .subscription-page .shimmer-title-large,
+    .subscription-page .shimmer-status,
+    .subscription-page .shimmer-line,
+    .subscription-page .shimmer-btn,
+    .subscription-page .shimmer-banner,
+    .subscription-page .shimmer-payment-info,
+    .subscription-page .shimmer-device-chip {
+        animation: none;
+        background: var(--shimmer-base);
+    }
+}
+
+.subscription-page .shimmer-logo-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+}
+.subscription-page .shimmer-logo-text {
+    width: 80px;
+    height: 20px;
+}
+.subscription-page .shimmer-btn-sm {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.subscription-page .shimmer-title-large {
+    height: 28px;
+    width: 200px;
+}
+.subscription-page .shimmer-status {
+    height: 28px;
+    width: 140px;
+}
+
+/* Rule 2: min(260px, 100%) prevents horizontal overflow on ultra-narrow
+   viewports (previously 260px forced overflow below that width). */
+.subscription-page .shimmer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+}
+.subscription-page .shimmer-plan-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+.subscription-page .shimmer-line {
+    height: 16px;
+}
+.subscription-page .shimmer-title    { height: 24px; width: 60%; }
+.subscription-page .shimmer-price    { height: 32px; width: 40%; }
+.subscription-page .shimmer-duration { height: 18px; width: 50%; }
+.subscription-page .shimmer-feature  { height: 14px; width: 80%; }
+.subscription-page .shimmer-btn {
+    height: 40px;
+    width: 100%;
+    border-radius: var(--radius-sm);
+}
+
+/* Extra shimmer helpers referenced by section HTML but previously
+   undefined — they rendered as plain .shimmer-line at 100% width.
+   Added to make the shimmer layout match the real card structure. */
+.subscription-page .shimmer-period {
+    height: 12px;
+    width: 40%;
+    margin: 0 auto;
+}
+.subscription-page .shimmer-price-lg {
+    height: 32px;
+    width: 50%;
+    margin: 0 auto;
+}
+.subscription-page .shimmer-tagline {
+    height: 18px;
+    width: 70%;
+    margin: 0 auto;
+}
+.subscription-page .shimmer-device-label {
+    height: 12px;
+    width: 30%;
+    margin: 0.5rem 0 0.25rem;
+}
+.subscription-page .shimmer-device-row {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+}
+.subscription-page .shimmer-device-chip {
+    flex: 1;
+    height: 48px;
+    border-radius: var(--radius-sm);
+}
+
+.subscription-page .shimmer-banner {
+    height: 60px;
+    border-radius: var(--radius);
+    margin-bottom: 2rem;
+}
+.subscription-page .shimmer-payment-info {
+    height: 80px;
+    border-radius: var(--radius);
+    margin-top: 2rem;
+}
+
+/* ================================================================
+   STICKY HEADER — canonical single definition
+   ================================================================ */
+.subscription-page .sub-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    /* Rule 6: keep future dropdowns in the header unclipped */
+    overflow: visible;
+}
+
+.subscription-page .sub-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+}
+.subscription-page .sub-header-top .left-group,
+.subscription-page .sub-header-top .right-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+.subscription-page .sub-header-top .right-group,
+.subscription-page .header-right {
+    flex-shrink: 0;
+}
+.subscription-page .header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.subscription-page .sub-header-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.3rem;
+}
+.subscription-page .sub-header-bottom h1 {
+    font-size: 1.4rem;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.subscription-page .status-area {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+.subscription-page .status-area .status-text { color: var(--text-secondary); }
+
+.subscription-page .trial-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.3rem 0.8rem;
+    border-radius: 30px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+.subscription-page .trial-btn:hover { background: var(--accent-dark); }
+
+/* ================================================================
+   BUTTON OVERRIDES — SCOPED
+   CRITICAL FIX: the original file had bare `.btn-text`, `.btn-outline`,
+   `.btn-primary`, `.btn-secondary` overrides — these leaked to EVERY
+   page loaded after subscription.css:
+     • .btn-primary lost its common pill styling, became rectangular
+       with 0.75rem padding app-wide.
+     • .btn-secondary lost common's pill styling.
+     • .btn-text turned into a bordered box on every page's header.
+     • .btn-outline turned into the same bordered treatment.
+   Now scoped.
+   ================================================================ */
+.subscription-page .btn-text {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    transition: var(--transition);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.subscription-page .btn-text:hover:not(:disabled) {
+    background: var(--bg-card);
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.subscription-page .btn-outline {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    padding: 0.45rem 0.75rem;
+    font-weight: 500;
+    transition: var(--transition);
+    flex-shrink: 0;
+}
+.subscription-page .btn-outline:hover:not(:disabled) {
+    background: var(--bg-card);
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.subscription-page .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+.subscription-page .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+
+.subscription-page .btn-secondary {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+}
+.subscription-page .btn-secondary:hover:not(:disabled) { background: var(--bg-card); }
+
+/* ---------- Current-plan banner (hidden by default) ---------- */
+.subscription-page .current-plan-banner {
+    background: var(--bg-secondary);
+    border-radius: var(--radius);
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+    display: none;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* ================================================================
+   MAIN BODY
+   ================================================================ */
+.subscription-page .main-body {
+    padding: 1.5rem 1rem;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.subscription-page .section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    color: var(--text-primary);
+    text-align: center;
+}
+.subscription-page .section-subtitle {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 1.5rem;
+    margin-top: -0.5rem;
+}
+
+/* ---------- Inline view switcher ---------- */
+.subscription-page .body-view {
+    display: none;
+    animation: subscription-fade-slide-in 0.35s ease;
+}
+.subscription-page .body-view.active { display: block; }
+
+@keyframes subscription-fade-slide-in {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* ================================================================
+   PAYMENT METHOD OPTIONS
+   ================================================================ */
+.subscription-page .payment-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    max-width: 620px;
+    margin: 0 auto;
+}
+.subscription-page .payment-option {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.subscription-page .payment-option:hover {
+    border-color: var(--accent);
+    background: var(--bg-card);
+    transform: translateX(4px);
+}
+.subscription-page .payment-option .option-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.subscription-page .payment-option .icon {
+    font-size: 1.8rem;
+    width: 3rem;
+    text-align: center;
+    flex-shrink: 0;
+}
+.subscription-page .payment-option .text {
+    flex: 1;
+    min-width: 0;
+}
+.subscription-page .payment-option .text .title {
+    font-weight: 600;
+    font-size: 1.05rem;
+}
+.subscription-page .payment-option .text .desc {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+.subscription-page .payment-option .badge {
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+.subscription-page .payment-option.hidden { display: none; }
+
+.subscription-page .trial-features {
+    list-style: none;
+    padding: 0;
+    margin: 0.2rem 0 0 0;
+}
+.subscription-page .trial-features li {
+    font-size: 0.85rem;
+    padding: 0.2rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text-secondary);
+}
+.subscription-page .trial-features li::before {
+    content: "✓";
+    color: var(--accent);
+    font-weight: bold;
+}
+.subscription-page .trial-limitations {
+    font-size: 0.75rem;
+    color: var(--warning);
+    margin-top: 0.4rem;
+}
+
+/* ================================================================
+   PLAN GRID + PLAN CARDS
+   ================================================================ */
+.subscription-page .plan-grid {
+    display: grid;
+    /* Rule 2 */
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+    align-items: stretch;
+}
+.subscription-page .plan-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    position: relative;
+    transition: var(--transition);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+}
+.subscription-page .plan-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+.subscription-page .plan-card.popular {
+    border: 2px solid var(--accent);
+    box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.2);
+}
+.subscription-page .plan-card.popular::before {
+    content: "🔥 POPULAR";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: #fff;
+    padding: 0.25rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    z-index: 2;
+}
+.subscription-page .plan-card.disabled {
+    opacity: 0.6;
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
+/* Legacy / custom-card typography still in use */
+.subscription-page .plan-card h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+}
+.subscription-page .plan-card .price {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+}
+.subscription-page .plan-card .duration {
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+.subscription-page .plan-card .features {
+    list-style: none;
+    margin-bottom: 1.5rem;
+    flex: 1;
+}
+.subscription-page .plan-card .features li {
+    padding: 0.375rem 0;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.subscription-page .plan-card .features li::before {
+    content: "✓";
+    color: var(--accent);
+    font-weight: bold;
+}
+.subscription-page .plan-card .limitations {
+    font-size: 0.75rem;
+    color: var(--warning);
+    margin-bottom: 1.5rem;
+}
+
+/* IMPORTANT: only direct-child <button> gets the plan CTA styling. */
+.subscription-page .plan-card > button {
+    width: 100%;
+    margin-top: auto;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    pointer-events: auto;
+}
+.subscription-page .plan-card > button:hover { background: var(--accent-dark); }
+.subscription-page .plan-card > button.btn-secondary {
+    background: transparent;
+    color: var(--accent);
+}
+
+/* Custom amount card */
+.subscription-page .custom-card .price input {
+    width: 100%;
+    padding: 0.5rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    text-align: center;
+}
+.subscription-page .custom-card .price input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: none;
+}
+.subscription-page .custom-duration-preview {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-top: 0.2rem;
+}
+.subscription-page .custom-duration-preview strong { color: var(--text-primary); }
+
+/* ================================================================
+   NEW DEVICE-AWARE PLAN CARD
+   ================================================================ */
+
+/* --- Header (period label + price + tagline) --- */
+.subscription-page .plan-header {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+.subscription-page .plan-period {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    margin: 0 0 0.5rem;
+    text-transform: uppercase;
+}
+.subscription-page .plan-price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+.subscription-page .plan-price {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.1;
+}
+.subscription-page .plan-price-suffix {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+.subscription-page .plan-tagline {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: 0.75rem 0 0;
+}
+
+/* --- Feature checklist (new list styling) --- */
+.subscription-page .plan-features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1;
+}
+.subscription-page .plan-features li {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    line-height: 1.35;
+}
+.subscription-page .plan-features li::before {
+    content: "✓";
+    /* Green tick — matches the design mock. Uses --success for theme
+       consistency. (Was hardcoded #16a34a; equivalent green token.) */
+    color: var(--success);
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+/* --- USE ON selector --- */
+.subscription-page .device-selector {
+    margin-top: 0.75rem;
+    margin-bottom: 1rem;
+}
+.subscription-page .device-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    margin: 0 0 0.5rem;
+    text-transform: uppercase;
+}
+
+/* Rule 2: minmax(0, 1fr) — long device labels could otherwise push
+   the columns wider than 50% each. */
+.subscription-page .device-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+.subscription-page .device-option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    padding: 0.75rem;
+    background: var(--bg-secondary);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    font-family: inherit;
+    color: inherit;
+    width: 100%;
+    box-shadow: none;
+    margin: 0;
+    line-height: 1.2;
+}
+.subscription-page .device-option:hover {
+    border-color: var(--accent);
+    background: var(--bg-card);
+    transform: none;
+}
+.subscription-page .device-option.active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+.subscription-page .device-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+.subscription-page .device-name {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text-primary);
+    text-transform: uppercase;
+}
+.subscription-page .device-price {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+.subscription-page .device-option.active .device-price {
+    color: var(--text-primary);
+}
+
+/* --- Subscribe button (new plan cards only) --- */
+.subscription-page .plan-subscribe-btn {
+    width: 100%;
+    margin-top: auto;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.85rem;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.subscription-page .plan-subscribe-btn:hover {
+    background: var(--accent-dark);
+}
+
+/* ================================================================
+   C2B (M-PESA Buy Goods) INSTRUCTIONS + CLAIM FORM
+   ================================================================ */
+.subscription-page .c2b-instructions {
+    background: var(--bg-secondary);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin: 1rem auto;
+    font-size: 0.95rem;
+    max-width: 600px;
+}
+.subscription-page .c2b-instructions ol {
+    margin: 0.5rem 0;
+    padding-left: 1.25rem;
+}
+.subscription-page .c2b-instructions ol li { margin-bottom: 0.4rem; }
+.subscription-page .c2b-instructions .till-number {
+    background: var(--bg-card);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-weight: 700;
+    font-family: monospace;
+    font-size: 1.1rem;
+    border: 1px dashed var(--border);
+    display: inline-block;
+}
+
+.subscription-page .c2b-claim-form {
+    max-width: 500px;
+    margin: 0 auto;
+}
+.subscription-page .c2b-claim-form .form-group { margin-bottom: 1rem; }
+.subscription-page .c2b-claim-form .form-group label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+.subscription-page .c2b-claim-form .form-group input {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+.subscription-page .c2b-claim-form .form-group input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: none;
+}
+.subscription-page .c2b-claim-form .form-group .hint {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 0.2rem;
+}
+.subscription-page .c2b-claim-form .btn-primary {
+    width: 100%;
+    padding: 0.75rem;
+    font-weight: 600;
+    font-size: 1rem;
+}
+.subscription-page .c2b-claim-form .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ================================================================
+   VERIFICATION STATUS
+   The original used Bootstrap-style hex greens/reds (#d4edda / #155724 /
+   #f8d7da / #721c24). Those are light-theme only — invisible or broken
+   in dark mode. Migrated to theme-aware tokens so both themes render
+   correctly. Visual in light mode is close (soft green/red tint with
+   readable foreground text).
+   ================================================================ */
+.subscription-page .verification-status {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    display: none;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.subscription-page .verification-status.success {
+    display: block;
+    background: rgba(var(--success-rgb), 0.15);
+    color: var(--success);
+    border: 1px solid rgba(var(--success-rgb), 0.3);
+}
+.subscription-page .verification-status.error {
+    display: block;
+    background: rgba(var(--danger-rgb), 0.15);
+    color: var(--danger);
+    border: 1px solid rgba(var(--danger-rgb), 0.3);
+}
+.subscription-page .verification-status .close-status {
+    float: right;
+    background: var(--bg-card);
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: inherit;
+    padding: 0 0.4rem;
+    border-radius: 4px;
+    line-height: 1;
+}
+
+/* ================================================================
+   FOOTER — BACK BUTTON + PAYMENT INFO
+   ================================================================ */
+.subscription-page .footer-back {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: center;
+}
+.subscription-page .inline-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0.6rem 1.5rem;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    transition: var(--transition);
+}
+.subscription-page .inline-back-btn:hover {
+    background: var(--bg-card);
+    border-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.subscription-page .payment-info {
+    margin-top: 2rem;
+    padding: 1rem;
+    background: var(--bg-secondary);
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    text-align: center;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+@media (max-width: 640px) {
+    /* Rule 2: minmax(0, 1fr) instead of bare 1fr — keeps long feature
+       text from forcing the column wider than 100%. */
+    .subscription-page .plan-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .subscription-page .sub-header-bottom h1 { font-size: 1.2rem; }
+    .subscription-page .main-body { padding: 1rem 0.75rem; }
+    .subscription-page .sub-header-top {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .subscription-page .status-area {
+        font-size: 0.8rem;
+        gap: 0.4rem;
+    }
+    .subscription-page .trial-btn {
+        padding: 0.25rem 0.6rem;
+        font-size: 0.8rem;
+    }
+    .subscription-page .current-plan-banner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* Extra-small screens: tighten the device chips so 2 fit comfortably */
+@media (max-width: 400px) {
+    .subscription-page .device-option { padding: 0.6rem; gap: 0.25rem; }
+    .subscription-page .device-icon   { font-size: 1rem; }
+    .subscription-page .device-name   { font-size: 0.65rem; }
+    .subscription-page .device-price  { font-size: 0.7rem; }
+    .subscription-page .plan-price    { font-size: 1.75rem; }
+    .subscription-page .plan-price-suffix { font-size: 0.85rem; }
+}

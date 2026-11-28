@@ -1,0 +1,175 @@
+<section
+  class="page ai-page"
+  data-page="ai"
+  data-script="/scripts/pages/ai.js"
+  data-style="/css/ai.css"
+  data-title="MedVix AI"
+  data-auth="required"
+  data-cache="true"
+  data-transition="fade"
+>
+  <!-- ===== SHIMMER CONTENT ===== -->
+  <div id="shimmer-content">
+    <div class="shimmer-header">
+      <div class="shimmer-header-top">
+        <div class="shimmer-logo">
+          <div class="shimmer-logo-icon"></div>
+          <div class="shimmer-logo-text"></div>
+        </div>
+        <div>
+          <span class="shimmer-btn-sm" style="margin-right:0.5rem;"></span>
+          <span class="shimmer-btn-sm" style="margin-right:0.5rem;"></span>
+          <span class="shimmer-btn-sm"></span>
+        </div>
+      </div>
+    </div>
+    <div class="shimmer-layout">
+      <div class="shimmer-sidebar">
+        <div class="shimmer-sidebar-item"></div>
+        <div class="shimmer-sidebar-item"></div>
+        <div class="shimmer-sidebar-item"></div>
+        <div class="shimmer-sidebar-item"></div>
+        <div class="shimmer-sidebar-item"></div>
+      </div>
+      <div style="flex:1;padding:1rem;display:flex;flex-direction:column;">
+        <div class="shimmer-welcome"></div>
+        <div class="shimmer-chat">
+          <div class="shimmer-message user"><div class="shimmer-bubble"></div></div>
+          <div class="shimmer-message"><div class="shimmer-bubble long"></div></div>
+          <div class="shimmer-message user"><div class="shimmer-bubble short"></div></div>
+          <div class="shimmer-message"><div class="shimmer-bubble"></div></div>
+        </div>
+        <div class="shimmer-input"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== REAL CONTENT ===== -->
+  <div id="real-content">
+    <!-- MAIN APP (no header — sticky footer at bottom) -->
+    <div id="app">
+      <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">Chats</div>
+        <div class="new-chat-btn" id="newChatBtn"><i class="fas fa-plus"></i> New Chat</div>
+        <input type="text" class="search-chats" id="searchChats" placeholder="Search chats" />
+        <ul class="chat-history" id="chatHistoryList"></ul>
+        <div class="sidebar-footer">
+          <div id="settingsBtn"><i class="fas fa-cog"></i> Settings</div>
+        </div>
+      </div>
+
+      <div class="main">
+        <div class="top-bar">
+          <div class="left-controls">
+            <div class="menu-icon" id="menuToggle"><i class="fas fa-bars"></i></div>
+            <div style="font-weight:600;font-size:1.2rem;color:var(--text-primary);">MedVix</div>
+          </div>
+          <div class="right-controls">
+            <a id="performanceLink" class="performance-btn"><i class="fas fa-chart-line"></i> Performance</a>
+            <div class="model-selector" id="modelSelectorBtn">
+              <span id="currentModel">MedVix-1.0</span>
+              <i class="fas fa-chevron-down" style="font-size:0.8rem;"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+          <div class="typing-indicator" id="typingIndicator" style="display:none;">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+        </div>
+
+        <div class="input-area" id="inputArea">
+          <div class="active-functions" id="activeFunctions"></div>
+          <div class="pending-attachments" id="pendingAttachments"></div>
+          <div class="input-wrapper" id="normalInput">
+            <button class="action-btn" id="attachBtn"><i class="fas fa-paperclip"></i></button>
+            <button class="action-btn" id="voiceBtn"><i class="fas fa-microphone"></i></button>
+            <textarea id="messageInput" placeholder="Send a message..." rows="1"></textarea>
+            <button class="action-btn send" id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+          </div>
+          <div class="voice-recording-bar" id="voiceRecordingBar">
+            <div class="wave-group">
+              <div class="wave"></div><div class="wave"></div><div class="wave"></div><div class="wave"></div><div class="wave"></div>
+            </div>
+            <button class="stop-recording" id="stopRecordingBtn"><i class="fas fa-stop"></i></button>
+          </div>
+          <div class="attach-dropdown" id="attachDropdown">
+            <div class="attach-item" data-action="upload image"><i class="fas fa-image"></i> Upload image</div>
+            <div class="attach-item" data-action="take photo"><i class="fas fa-camera"></i> Take a photo</div>
+            <div class="attach-item" data-action="upload document"><i class="fas fa-file-alt"></i> Upload document</div>
+            <div class="attach-item" data-action="deepthink"><i class="fas fa-brain"></i> Deepthink</div>
+            <div class="attach-item" data-action="search web"><i class="fas fa-globe"></i> Search in Web</div>
+            <div class="attach-item" data-action="references"><i class="fas fa-book"></i> Give with references</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky footer navigation — 3 fixed + 1 dynamic Subscribe -->
+    <footer class="app-footer" id="aiFooter">
+      <button class="footer-btn" data-route="subjects" title="Subjects">
+        📚<span>Subjects</span>
+      </button>
+      <button class="footer-btn" data-route="profile" title="Profile">
+        👤<span>Profile</span>
+      </button>
+      <button class="footer-btn" data-route="notes" title="Notes">
+        📝<span>Notes</span>
+      </button>
+      <button class="footer-btn footer-subscribe" id="footerSubscribeBtn" style="display:none;" title="Subscribe">
+        💎<span>Subscribe</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="imageUpload" class="file-input" accept="image/*" />
+  <input type="file" id="photoCapture" class="file-input" accept="image/*" capture="environment" />
+  <input type="file" id="documentUpload" class="file-input" accept=".pdf,.doc,.docx,.txt,.ppt,.pptx" />
+
+  <!-- Share modal — populated and shown by AIChatUI._openShareModal -->
+  <div id="share-modal" class="modal-overlay" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Share Conversation</h3>
+        <button id="closeShareModalBtn" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Anyone with this link can view this conversation.</p>
+        <div style="display:flex; gap:0.5rem; margin:1rem 0;">
+          <input type="text" id="share-link-input" readonly
+            style="flex:1; min-width:0; padding:0.5rem;
+                   background:var(--input-bg); border:1px solid var(--border);
+                   border-radius:8px; color:var(--text-primary);" />
+          <button id="copyShareLinkBtn" class="btn-secondary">Copy</button>
+          <button id="shareNativeBtn" class="btn-secondary">📤 Share</button>
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-muted);">Link expires in 24 hours.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings modal -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <h3>Settings</h3>
+      <div class="modal-item">
+        <span>🌙 Dark / Light</span>
+        <button id="themeToggleModal">Toggle</button>
+      </div>
+      <div class="modal-item">
+        <span>🧠 Model</span>
+        <select id="modelSelect">
+          <option>MedVix-1.0</option>
+          <option>MedVix-1.1</option>
+        </select>
+      </div>
+      <div class="modal-item">
+        <span>🗑 Clear history</span>
+        <button id="clearHistoryBtn">Clear</button>
+      </div>
+      <button class="close-btn" id="closeModalBtn">Close</button>
+    </div>
+  </div>
+</section>

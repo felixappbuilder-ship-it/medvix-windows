@@ -1,0 +1,95 @@
+<section
+  class="page free-trial-page"
+  data-page="free-trial"
+  data-script="/scripts/pages/free-trial.js"
+  data-style="/css/free-trial.css"
+  data-title="Free Trial"
+  data-auth="required"
+  data-cache="true"
+  data-transition="fade"
+>
+  <!-- ===== SHIMMER OVERLAY ===== -->
+  <div id="shimmer-overlay" aria-hidden="true">
+    <div class="shimmer-header-bar">
+      <div class="sk-circle"></div>
+      <div class="sk-pill"></div>
+    </div>
+    <div class="shimmer-content">
+      <div class="shimmer-nav-row">
+        <div class="sk-btn"></div>
+        <div class="sk-btn"></div>
+      </div>
+      <div class="sk-card"></div>
+      <div class="sk-line-group">
+        <div class="sk-line w75"></div>
+        <div class="sk-line w60"></div>
+        <div class="sk-line w85"></div>
+        <div class="sk-line w50"></div>
+      </div>
+      <div class="sk-warning"></div>
+      <div class="sk-cta"></div>
+    </div>
+  </div>
+
+  <!-- ===== FIXED SUPERIOR HEADER ===== -->
+  <header class="header-superior" id="header-superior">
+    <div class="header-superior-left">
+      <img src="/assets/images/logo.png" alt="MedVix Logo" width="36" height="36" class="logo-img">
+      <span class="logo-text">MedVix</span>
+    </div>
+    <button id="themeToggle" class="btn-theme-toggle" title="Toggle theme" aria-label="Toggle dark/light theme">
+      <span class="theme-icon">🌓</span>
+    </button>
+  </header>
+
+  <!-- ===== PAGE CONTAINER ===== -->
+  <div class="page-container">
+    <!-- INFERIOR NAV -->
+    <nav class="header-inferior" id="header-inferior">
+      <button id="backSubjectsBtn" class="btn-nav btn-nav-left">
+        <span class="btn-nav-icon">←</span> Back to Subjects
+      </button>
+      <button id="viewSubscriptionBtn" class="btn-nav btn-nav-right">
+        View Subscription Plans <span class="btn-nav-icon">💳</span>
+      </button>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="trial-container">
+      <h1 id="trialTitle">✨ Free Trial</h1>
+
+      <div class="trial-card highlight">
+        <div class="trial-icon">⏳</div>
+        <div class="trial-duration" id="trialDuration">--:--:--</div>
+        <p>Full access to all 5,000+ questions and exam modes.</p>
+      </div>
+
+      <div class="features-list">
+        <h3>What you get:</h3>
+        <ul>
+          <li>✓ All 8 subjects</li>
+          <li>✓ All exam modes (Quick, Standard, Full)</li>
+          <li>✓ Detailed results & analytics</li>
+          <li>✓ 100% offline</li>
+        </ul>
+        <h3>Limitations:</h3>
+        <ul class="limitations">
+          <li id="trialLimit">⏱️ Limited time only</li>
+          <li>📱 One trial per device</li>
+          <li>🛡️ Time manipulation = permanent lock</li>
+        </ul>
+      </div>
+
+      <div class="warning-box">
+        ⚠️ <strong>Important:</strong> Do not change your device time during the trial.
+        This will be detected and your account will be locked immediately.
+      </div>
+
+      <div id="trial-actions" class="trial-actions">
+        <button id="beginTrialBtn" class="btn-primary btn-large">
+          🚀 Begin Free Trial
+        </button>
+      </div>
+    </main>
+  </div>
+</section>

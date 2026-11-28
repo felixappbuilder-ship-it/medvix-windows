@@ -1,0 +1,79 @@
+name: Build MedVix Windows (Dev)
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  workflow_dispatch: # Allows manual one-click trigger from GitHub Actions tab
+
+permissions:
+  contents: read
+  actions: write # Required so the workflow can delete its own older runs
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust & Cargo build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build Tauri Windows binary & NSIS installer
+        uses: tauri-apps/tauri-action@v0
+        with:
+          args: --bundles nsis
+
+      - name: Compute SHA-256 checksum for NSIS installer
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          $hash = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower()
+          Write-Host "Installer SHA256: $hash"
+          Set-Content -Path "src-tauri/target/release/bundle/nsis/installer.sha256.txt" -Value $hash
+
+      - name: Upload portable medvix.exe, setup.exe & SHA-256 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: medvix-windows-dev-${{ github.run_number }}
+          path: |
+            src-tauri/target/release/medvix.exe
+            src-tauri/target/release/bundle/nsis/*-setup.exe
+            src-tauri/target/release/bundle/nsis/installer.sha256.txt
+          retention-days: 7
+
+      - name: Delete old workflow runs (keep latest 2)
+        if: success()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $runs = gh api "repos/${{ github.repository }}/actions/workflows/dev-windows.yml/runs?status=completed&per_page=100" --jq '.workflow_runs[].id'
+          $toDelete = $runs | Select-Object -Skip 2
+          foreach ($id in $toDelete) {
+            Write-Host "Deleting old workflow run ID: $id"
+            gh api -X DELETE "repos/${{ github.repository }}/actions/runs/$id"
+          }

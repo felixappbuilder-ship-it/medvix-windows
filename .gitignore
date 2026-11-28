@@ -1,0 +1,11 @@
+node_modules/ 
+dist/ 
+.env 
+.DS_Store 
+*.log 
+android/.gradle 
+android/local.properties 
+medhub-keystore.jks
+medhub-keystore.b64
+android/keystore.properties
+android/medhub-keystore.jks

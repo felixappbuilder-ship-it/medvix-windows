@@ -1,0 +1,1582 @@
+/* ==========================================================================
+   EXAM ROOM — page-specific styles
+   Root wrapper: .exam-room-page (from <section class="page exam-room-page">)
+   Requires common.css. Contains THREE modes: standard exam, revision,
+   and shared challenge.
+
+   7-RULE COMPLIANCE
+   Rule 1: every selector prefixed with .exam-room-page.
+   Rule 2: no grids on this page.
+   Rule 3: layout containers have box-sizing: border-box.
+   Rule 4: 100dvh fallback wherever 100vh was used.
+   Rule 5: body override via :has(.exam-room-page); shared classes scoped.
+   Rule 6: overflow patterns preserved (attach/dropdown overlays intact).
+   Rule 7: shimmer uses var(--shimmer-base)/(--highlight) with namespaced
+           @keyframes exam-room-shimmer; no raw colors in loader rules.
+   ========================================================================== */
+
+/* ---------- Body override — only while exam room is mounted ---------- */
+body:has(.exam-room-page) {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+/* ---------- Shared-component overrides (scoped) ---------- */
+.exam-room-page .badge {
+    background: var(--bg-secondary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+}
+
+.exam-room-page .btn-icon {
+    color: var(--text-secondary);
+    font-size: 1.25rem;
+    border-radius: 50%;
+}
+.exam-room-page .btn-icon:hover { background: var(--border); }
+
+.exam-room-page .progress-bar { margin-bottom: 0.5rem; }
+
+/* ================================================================
+   STANDARD MODE
+   ================================================================ */
+.exam-room-page .exam-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-primary);
+    box-sizing: border-box;
+}
+
+.exam-room-page .exam-header {
+    background: var(--bg-card);
+    border-bottom: 2px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.exam-room-page .header-left { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.exam-room-page .logo-small { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.exam-room-page .logo-small img { width: 32px; height: 32px; flex-shrink: 0; }
+.exam-room-page .exam-meta { display: flex; gap: 0.5rem; }
+
+.exam-room-page .header-center { flex: 1; display: flex; justify-content: center; }
+.exam-room-page .timer {
+    font-size: 1.5rem;
+    font-weight: 700;
+    padding: 0.5rem 1.5rem;
+    border-radius: 9999px;
+    min-width: 120px;
+    text-align: center;
+    transition: background 0.3s, color 0.3s;
+}
+.exam-room-page .timer.green  { background: var(--success); color: #fff; }
+.exam-room-page .timer.yellow { background: var(--warning); color: #fff; }
+.exam-room-page .timer.red    { background: var(--danger);  color: #fff; }
+.exam-room-page .timer.flash  { animation: exam-room-timer-flash 1s infinite; }
+
+@keyframes exam-room-timer-flash {
+    0%, 100% { opacity: 1;   }
+    50%      { opacity: 0.5; }
+}
+
+.exam-room-page .header-right { display: flex; gap: 0.5rem; align-items: center; }
+
+.exam-room-page .exam-main { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+
+.exam-room-page .question-section {
+    flex: 0 0 90%;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    overflow-y: auto;
+    border-right: 2px solid var(--border);
+    background: var(--bg-primary);
+}
+.exam-room-page .question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+.exam-room-page #q-counter-std {
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 1.1rem;
+}
+
+.exam-room-page .btn-flag {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.exam-room-page .btn-flag.flagged {
+    background: var(--warning);
+    color: #fff;
+    border-color: var(--warning);
+}
+
+.exam-room-page .question-content { flex: 1; overflow-y: auto; }
+.exam-room-page .question-text {
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+}
+.exam-room-page .question-image { margin-bottom: 1.5rem; text-align: center; }
+.exam-room-page .question-image img {
+    max-width: 100%;
+    max-height: 300px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+
+.exam-room-page .answer-list {
+    list-style: none;
+    margin: 1rem 0 0 0;
+    padding: 0;
+    width: 100%;
+}
+.exam-room-page .answer-list li { margin-bottom: 0.75rem; width: 100%; }
+
+.exam-room-page .option-item {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem 0.75rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bg-card);
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+    justify-content: flex-start;
+}
+.exam-room-page .option-item:hover {
+    background: var(--bg-secondary);
+    border-color: var(--accent);
+}
+.exam-room-page .option-item.selected {
+    background: rgba(var(--accent-rgb), 0.1);
+    border-color: var(--accent);
+    border-width: 2px;
+}
+.exam-room-page .option-item input[type="radio"] {
+    margin: 0 0.5rem 0 0;
+    accent-color: var(--accent);
+    transform: scale(1.1);
+    flex-shrink: 0;
+}
+.exam-room-page .option-letter {
+    font-weight: 700;
+    width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-secondary);
+    border-radius: 50%;
+    margin-right: 0.5rem;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+}
+.exam-room-page .option-text {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-primary);
+    text-align: left;
+    word-break: break-word;
+    white-space: normal;
+}
+
+.exam-room-page .question-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.exam-room-page .nav-sidebar {
+    flex: 0 0 10%;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-secondary);
+    border-left: 1px solid var(--border);
+    padding: 1rem 0.5rem;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+.exam-room-page .nav-controls { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+.exam-room-page .btn-nav {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.exam-room-page .btn-nav:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+.exam-room-page .question-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0.5rem 0;
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+.exam-room-page .q-btn {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.exam-room-page .q-btn.current  { background: var(--accent);  color: #fff; border-color: var(--accent);  transform: scale(1.02); }
+.exam-room-page .q-btn.answered { background: var(--success); color: #fff; border-color: var(--success); }
+.exam-room-page .q-btn.flagged  { background: var(--warning); color: #fff; border-color: var(--warning); }
+.exam-room-page .q-btn.visited  { background: var(--bg-secondary); border-color: var(--border-dark); }
+.exam-room-page .q-btn.unseen   { background: var(--bg-card); }
+
+.exam-room-page .btn-submit {
+    width: 100%;
+    background: var(--danger);
+    color: #fff;
+    border: none;
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    margin-top: 0.5rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.exam-room-page .btn-submit:hover { background: var(--danger-dark); }
+
+.exam-room-page .exam-footer {
+    background: var(--bg-card);
+    border-top: 2px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+.exam-room-page .progress-stats {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    text-align: right;
+    margin-bottom: 0.5rem;
+}
+.exam-room-page .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: center;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+.exam-room-page .legend-item { display: flex; align-items: center; gap: 0.5rem; }
+.exam-room-page .legend .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    display: inline-block;
+}
+.exam-room-page .dot.answered { background: var(--success); }
+.exam-room-page .dot.flagged  { background: var(--warning); }
+.exam-room-page .dot.current  { background: var(--accent);  }
+.exam-room-page .dot.unseen   { background: var(--bg-card); border: 1px solid var(--border); }
+
+.exam-room-page .distraction-free .nav-sidebar { display: none; }
+.exam-room-page .distraction-free .question-section {
+    flex: 0 0 100%;
+    border-right: none;
+}
+
+/* ================================================================
+   SHARED — question navigator + dash progress
+   ================================================================ */
+.exam-room-page .question-navigator {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 32px 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 9;
+    box-sizing: border-box;
+}
+
+.exam-room-page .dash-progress {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px 2px 6px;
+    width: 100%;
+}
+.exam-room-page .dash {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border-dark);
+    transition: all 0.25s ease;
+    cursor: pointer;
+    flex-shrink: 0;
+    width: 14px;
+}
+.exam-room-page .dash.answered   { background: var(--success); }
+.exam-room-page .dash.flagged    { background: var(--warning); }
+.exam-room-page .dash.current    { background: var(--accent); width: 24px; border-radius: 3px; }
+.exam-room-page .dash.unanswered { background: var(--border-dark); }
+.exam-room-page .dash:hover      { opacity: 0.8; transform: scaleY(1.8); }
+
+/* ================================================================
+   REVISION MODE
+   ================================================================ */
+.exam-room-page .revision-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    background: var(--bg-primary);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+.exam-room-page .revision-header {
+    background: var(--bg-card);
+    border-bottom: 2px solid var(--border);
+    padding: 0.5rem 1.5rem;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+.exam-room-page .revision-header-left  { display: flex; align-items: center; gap: 1rem; }
+.exam-room-page .revision-header-right { display: flex; align-items: center; gap: 1rem; }
+.exam-room-page .revision-title { font-size: 1.2rem; font-weight: 600; }
+
+.exam-room-page .btn-back {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.5rem;
+}
+.exam-room-page .btn-back:hover {
+    background: rgba(var(--accent-rgb), 0.1);
+    border-radius: 50%;
+}
+
+.exam-room-page .progress-area {
+    background: var(--bg-card);
+    padding: 8px 16px;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.exam-room-page .progress-bar-wrap {
+    background: var(--border);
+    border-radius: 10px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+.exam-room-page .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+.exam-room-page .progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.exam-room-page .revision-main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 1.5rem 2rem;
+    min-height: 0;
+    box-sizing: border-box;
+}
+.exam-room-page .revision-question-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-sizing: border-box;
+    box-shadow: var(--shadow-sm);
+    max-width: 800px;
+    margin: 0 auto;
+}
+.exam-room-page .revision-q-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+.exam-room-page .q-number-row {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+}
+.exam-room-page .revision-q-number {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 1rem;
+}
+.exam-room-page .revision-q-text {
+    flex: 1;
+    font-weight: 500;
+    font-size: 1.1rem;
+    margin-top: 0.25rem;
+}
+
+.exam-room-page .option-feedback {
+    margin-bottom: 0.5rem;
+    animation: slideDown 0.2s ease-out;
+}
+
+.exam-room-page .overall-explanation {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: var(--bg-secondary);
+    border-radius: var(--radius-sm);
+    border-top: 1px solid var(--border);
+}
+.exam-room-page .overall-explanation .explanation-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+}
+.exam-room-page .overall-explanation .explanation-body,
+.exam-room-page .overall-explanation .high-yield,
+.exam-room-page .overall-explanation .clinical-correlation {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.exam-room-page .revision-footer {
+    flex-shrink: 0;
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 1rem 0 0.5rem;
+    margin-top: auto;
+}
+.exam-room-page .revision-footer .btn {
+    min-width: 120px;
+    padding: 0.6rem 1.2rem;
+    border-radius: 30px;
+    font-weight: 600;
+}
+.exam-room-page .revision-footer .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+}
+.exam-room-page .revision-footer .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.exam-room-page .revision-footer .btn-secondary {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+}
+
+/* ================================================================
+   SHARED MODE
+   ================================================================ */
+.exam-room-page #shared-layout {
+    display: none;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-primary);
+    font-family: system-ui, -apple-system, sans-serif;
+    box-sizing: border-box;
+}
+.exam-room-page #shared-layout .app-container {
+    max-width: 720px;
+    margin: 0 auto;
+    background: var(--bg-primary);
+    min-height: 100vh;
+    min-height: 100dvh;
+    position: relative;
+    padding-bottom: 100px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    width: 100%;
+}
+
+/* Room header */
+.exam-room-page #shared-layout .room-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+}
+.exam-room-page #shared-layout .room-header .title-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.exam-room-page #shared-layout .room-header .room-title {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.exam-room-page #shared-layout .room-header .room-meta {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.exam-room-page #shared-layout .room-header .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+.exam-room-page #shared-layout .room-header .timer {
+    font-weight: 600;
+    color: var(--warning);
+    font-variant-numeric: tabular-nums;
+    font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+    font-size: 0.9rem;
+}
+.exam-room-page #shared-layout .room-header .timer.warning {
+    color: var(--danger);
+    animation: exam-room-pulse-timer 1s infinite;
+}
+
+@keyframes exam-room-pulse-timer {
+    0%, 100% { opacity: 1;   }
+    50%      { opacity: 0.5; }
+}
+
+.exam-room-page #shared-layout .participants-badge {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.25s;
+}
+.exam-room-page #shared-layout .participants-badge.updating {
+    animation: exam-room-badge-pop 0.4s ease-out;
+}
+
+@keyframes exam-room-badge-pop {
+    0%   { transform: scale(1);    }
+    50%  { transform: scale(1.15); }
+    100% { transform: scale(1);    }
+}
+
+/* Shared progress area */
+.exam-room-page #shared-layout .progress-area {
+    background: var(--bg-card);
+    padding: 12px 16px;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 56px;
+    z-index: 99;
+}
+.exam-room-page #shared-layout .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+.exam-room-page #shared-layout .progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+.exam-room-page #shared-layout .progress-text span {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Shared navigator */
+.exam-room-page #shared-layout .question-navigator {
+    position: sticky;
+    top: 104px;
+    z-index: 98;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+/* Question area */
+.exam-room-page #shared-layout .questions-area { padding: 8px 12px 20px; }
+
+/* Section blocks */
+.exam-room-page #shared-layout .section-block {
+    margin-bottom: 8px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg-card);
+    box-shadow: var(--shadow-sm);
+}
+.exam-room-page #shared-layout .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.95rem;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid transparent;
+    transition: all 0.25s ease;
+    user-select: none;
+    gap: 8px;
+}
+.exam-room-page #shared-layout .section-header:hover { background: var(--bg-card); }
+.exam-room-page #shared-layout .section-header .section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+}
+.exam-room-page #shared-layout .section-header .chevron {
+    transition: transform 0.25s ease;
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+}
+.exam-room-page #shared-layout .section-block.expanded .section-header .chevron {
+    transform: rotate(180deg);
+}
+.exam-room-page #shared-layout .section-block.expanded .section-header {
+    border-bottom: 1px solid var(--border);
+}
+.exam-room-page #shared-layout .section-badge {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+}
+.exam-room-page #shared-layout .badge-complete    { background: var(--success); color: #fff; }
+.exam-room-page #shared-layout .badge-in-progress { background: var(--warning); color: #fff; }
+.exam-room-page #shared-layout .section-questions { display: none; }
+.exam-room-page #shared-layout .section-block.expanded .section-questions { display: block; }
+
+/* Question cards */
+.exam-room-page #shared-layout .question-card {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-card);
+    transition: background 0.3s;
+    position: relative;
+    box-sizing: border-box;
+}
+.exam-room-page #shared-layout .question-card:last-child { border-bottom: none; }
+.exam-room-page #shared-layout .question-card.highlight-flash {
+    animation: exam-room-card-flash 0.8s ease-out;
+}
+
+@keyframes exam-room-card-flash {
+    0%   { background: rgba(var(--accent-rgb), 0.1); }
+    100% { background: transparent; }
+}
+
+.exam-room-page #shared-layout .question-card .q-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.exam-room-page #shared-layout .question-card .q-number {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--accent);
+    white-space: nowrap;
+}
+.exam-room-page #shared-layout .question-card .q-text {
+    font-weight: 500;
+    font-size: 0.95rem;
+    flex: 1;
+    min-width: 0;
+    color: var(--text-primary);
+}
+.exam-room-page #shared-layout .flag-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 4px 6px;
+    border-radius: 50%;
+    transition: all 0.25s ease;
+    flex-shrink: 0;
+    color: var(--text-muted);
+    line-height: 1;
+}
+.exam-room-page #shared-layout .flag-btn:hover {
+    background: rgba(var(--warning-rgb), 0.15);
+    color: var(--warning);
+}
+.exam-room-page #shared-layout .flag-btn.flagged {
+    color: var(--warning);
+    background: rgba(var(--warning-rgb), 0.15);
+}
+
+/* Options */
+.exam-room-page #shared-layout .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.exam-room-page #shared-layout .option-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border: 2px solid var(--border);
+    background: var(--bg-secondary);
+    font-size: 0.9rem;
+    position: relative;
+    box-sizing: border-box;
+    color: var(--text-primary);
+}
+.exam-room-page #shared-layout .option-item:hover {
+    border-color: var(--accent);
+    background: var(--bg-card);
+}
+.exam-room-page #shared-layout .option-item.selected {
+    border-color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.08);
+    font-weight: 600;
+}
+.exam-room-page #shared-layout .option-item.correct-reveal {
+    border-color: var(--success) !important;
+    background: rgba(var(--success-rgb), 0.15) !important;
+}
+.exam-room-page #shared-layout .option-item.incorrect-reveal {
+    border-color: var(--danger) !important;
+    background: rgba(var(--danger-rgb), 0.15) !important;
+}
+.exam-room-page #shared-layout .option-radio {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+}
+.exam-room-page #shared-layout .option-item.selected .option-radio {
+    border-color: var(--accent);
+    background: var(--accent);
+}
+.exam-room-page #shared-layout .option-item.selected .option-radio::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.exam-room-page #shared-layout .save-indicator {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 0.7rem;
+    color: var(--success);
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+.exam-room-page #shared-layout .save-indicator.visible {
+    opacity: 1;
+    animation: exam-room-fade-out 1.5s forwards;
+}
+
+@keyframes exam-room-fade-out {
+    0%, 40% { opacity: 1; }
+    100%    { opacity: 0; }
+}
+
+/* Shared submit area */
+.exam-room-page #shared-layout .submit-area {
+    padding: 16px;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    margin: 0 12px 16px;
+    box-sizing: border-box;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+}
+.exam-room-page #shared-layout .submit-area .submit-info {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+}
+.exam-room-page #shared-layout .submit-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.35);
+}
+.exam-room-page #shared-layout .submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.45);
+}
+.exam-room-page #shared-layout .submit-btn:active { transform: scale(0.96); }
+.exam-room-page #shared-layout .submit-btn:disabled {
+    background: var(--border);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+/* Floating discussion button */
+.exam-room-page #shared-layout .floating-discuss-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    z-index: 200;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 1.3rem;
+    box-shadow: 0 6px 24px rgba(var(--accent-rgb), 0.45);
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.exam-room-page #shared-layout .floating-discuss-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(var(--accent-rgb), 0.55);
+}
+.exam-room-page #shared-layout .floating-discuss-btn:active {
+    transform: scale(0.9);
+    transition: 0.1s;
+}
+.exam-room-page #shared-layout .floating-discuss-btn .badge-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--bg-card);
+    animation: exam-room-pop-in 0.3s ease-out;
+}
+
+@keyframes exam-room-pop-in {
+    0%   { transform: scale(0);   }
+    70%  { transform: scale(1.3); }
+    100% { transform: scale(1);   }
+}
+
+.exam-room-page #shared-layout .floating-discuss-btn.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.5);
+}
+
+/* Discussion bottom sheet */
+.exam-room-page #shared-layout .discussion-sheet {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    right: 0;
+    z-index: 300;
+    height: 100vh;
+    height: 100dvh;
+    background: var(--bg-card);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.18);
+    transform: translateX(-50%) translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+    display: flex;
+    flex-direction: column;
+    max-width: 720px;
+    will-change: transform;
+}
+.exam-room-page #shared-layout .discussion-sheet.half-open {
+    transform: translateX(-50%) translateY(55%);
+}
+.exam-room-page #shared-layout .discussion-sheet.full-open {
+    transform: translateX(-50%) translateY(0);
+}
+.exam-room-page #shared-layout .discussion-sheet.no-transition {
+    transition: none !important;
+}
+
+.exam-room-page #shared-layout .sheet-drag-handle {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 4px;
+    cursor: grab;
+    flex-shrink: 0;
+    touch-action: none;
+}
+.exam-room-page #shared-layout .drag-bar {
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--border);
+}
+.exam-room-page #shared-layout .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+.exam-room-page #shared-layout .sheet-header h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+.exam-room-page #shared-layout .sheet-close-btn {
+    background: var(--bg-secondary);
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+    color: var(--text-secondary);
+}
+.exam-room-page #shared-layout .sheet-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+}
+.exam-room-page #shared-layout .pinned-message {
+    background: rgba(var(--warning-rgb), 0.08);
+    border: 1px solid rgba(var(--warning-rgb), 0.3);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    box-sizing: border-box;
+    font-size: 0.8rem;
+    color: var(--text-primary);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.exam-room-page #shared-layout .chat-message {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    animation: exam-room-msg-fade-in 0.3s ease-out;
+}
+
+@keyframes exam-room-msg-fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0);   }
+}
+
+/* Theme-aware chat bubbles — used to be hardcoded light colors. */
+.exam-room-page #shared-layout .chat-message.own-message .chat-body {
+    background: rgba(var(--accent-rgb), 0.12);
+    align-self: flex-end;
+}
+.exam-room-page #shared-layout .chat-message.own-message .chat-author {
+    justify-content: flex-end;
+}
+.exam-room-page #shared-layout .chat-author {
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.exam-room-page #shared-layout .chat-body {
+    background: var(--bg-secondary);
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    color: var(--text-primary);
+    display: inline-block;
+    align-self: flex-start;
+    max-width: 85%;
+    word-break: break-word;
+    box-sizing: border-box;
+}
+
+.exam-room-page #shared-layout .chat-reactions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+    padding-left: 4px;
+}
+.exam-room-page #shared-layout .reaction-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 3px 8px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+    color: var(--text-secondary);
+}
+.exam-room-page #shared-layout .reaction-btn.active-reaction {
+    background: var(--bg-secondary);
+    border-color: var(--accent);
+    font-weight: 600;
+}
+
+.exam-room-page #shared-layout .online-presence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 0;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    align-items: center;
+}
+
+.exam-room-page #shared-layout .mood-section {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    box-sizing: border-box;
+    font-size: 0.8rem;
+}
+.exam-room-page #shared-layout .mood-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.exam-room-page #shared-layout .mood-chip {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-secondary);
+}
+.exam-room-page #shared-layout .mood-chip.voted {
+    background: var(--bg-secondary);
+    border-color: var(--accent);
+    font-weight: 600;
+}
+
+.exam-room-page #shared-layout .sheet-input-area {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px;
+    box-sizing: border-box;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    background: var(--bg-card);
+}
+.exam-room-page #shared-layout .sheet-input-area input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 14px;
+    border-radius: 20px;
+    border: 2px solid var(--border);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border 0.25s ease;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    box-sizing: border-box;
+}
+.exam-room-page #shared-layout .sheet-input-area input:focus { border-color: var(--accent); }
+.exam-room-page #shared-layout .sheet-input-area button {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+
+/* Shared confirmation modal (scoped override of common's modal-overlay) */
+.exam-room-page #shared-layout .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: var(--overlay);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    padding: 20px;
+    box-sizing: border-box;
+}
+.exam-room-page #shared-layout .modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+.exam-room-page #shared-layout .modal-card {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-sizing: border-box;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    color: var(--text-primary);
+}
+
+/* Question image in shared/challenge mode */
+.exam-room-page #shared-layout .shared-q-image {
+    display: flex;
+    justify-content: center;
+    margin: 0.5rem 0;
+}
+.exam-room-page #shared-layout .shared-q-image img {
+    display: inline-block;
+    max-width: 100%;
+    max-height: 300px;
+    width: auto;
+    height: auto;
+    border-radius: var(--radius-sm);
+    object-fit: contain;
+    background: var(--bg-secondary);
+    padding: 4px;
+    border: 1px solid var(--border);
+    box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+    .exam-room-page #shared-layout .shared-q-image img { max-height: 220px; }
+}
+
+/* ================================================================
+   SUBSCRIPTION PROMPT CARD (JS-rendered)
+   ================================================================ */
+.exam-room-page .subscription-card {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 400px;
+    background: var(--bg-card);
+    border: 2px solid var(--accent);
+    border-radius: 30px;
+    box-sizing: border-box;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    z-index: 2000;
+    animation: exam-room-sub-card-slide-down 0.3s ease;
+}
+
+@keyframes exam-room-sub-card-slide-down {
+    from { opacity: 0; transform: translate(-50%, -20px); }
+    to   { opacity: 1; transform: translate(-50%, 0);     }
+}
+
+.exam-room-page .subscription-card-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    position: relative;
+    color: var(--text-primary);
+}
+.exam-room-page .subscription-card-content strong {
+    font-size: 1rem;
+    color: var(--accent);
+}
+.exam-room-page .subscription-card-content p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+.exam-room-page .subscribe-now-btn {
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-left: auto;
+    min-height: 44px;
+    white-space: nowrap;
+}
+.exam-room-page .close-card {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+.exam-room-page .close-card:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--danger);
+}
+
+/* ================================================================
+   SHIMMER SKELETON — Rule 7 compliant
+   Tokens resolve via common.css (--shimmer-base/--shimmer-highlight).
+   Overlay background uses --bg-primary so it adapts to active theme.
+   Keyframe namespaced to exam-room-shimmer.
+   ================================================================ */
+.exam-room-page #shimmer-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-primary);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    color: var(--text-muted);
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+.exam-room-page .shimmer-header {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    box-sizing: border-box;
+}
+.exam-room-page .shimmer-back-btn {
+    width: 50px;
+    height: 20px;
+    background: linear-gradient(
+        90deg,
+        var(--shimmer-base) 25%,
+        var(--shimmer-highlight) 50%,
+        var(--shimmer-base) 75%
+    );
+    background-size: 200px 100%;
+    animation: exam-room-shimmer 1.5s infinite;
+    border-radius: 4px;
+}
+.exam-room-page .shimmer-header-title {
+    flex: 1;
+    height: 24px;
+    background: linear-gradient(
+        90deg,
+        var(--shimmer-base) 25%,
+        var(--shimmer-highlight) 50%,
+        var(--shimmer-base) 75%
+    );
+    background-size: 200px 100%;
+    animation: exam-room-shimmer 1.5s infinite;
+    border-radius: 4px;
+}
+
+.exam-room-page .shimmer-content {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    box-sizing: border-box;
+}
+.exam-room-page .shimmer-question-block {
+    width: 100%;
+    height: 28px;
+    background: linear-gradient(
+        90deg,
+        var(--shimmer-base) 25%,
+        var(--shimmer-highlight) 50%,
+        var(--shimmer-base) 75%
+    );
+    background-size: 200px 100%;
+    animation: exam-room-shimmer 1.5s infinite;
+    border-radius: 4px;
+}
+.exam-room-page .shimmer-image-block {
+    width: 100%;
+    height: 120px;
+    background: linear-gradient(
+        90deg,
+        var(--shimmer-base) 25%,
+        var(--shimmer-highlight) 50%,
+        var(--shimmer-base) 75%
+    );
+    background-size: 200px 100%;
+    animation: exam-room-shimmer 1.5s infinite;
+    border-radius: 8px;
+    margin: 0.5rem 0;
+}
+.exam-room-page .shimmer-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+}
+.exam-room-page .shimmer-radio {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(
+        90deg,
+        var(--shimmer-base) 25%,
+        var(--shimmer-highlight) 50%,
+        var(--shimmer-base) 75%
+    );
+    background-size: 200px 100%;
+    animation: exam-room-shimmer 1.5s infinite;
+    flex-shrink: 0;
+}
+.exam-room-page .shimmer-option-text {
+    flex: 1;
+    height: 16px;
+    background: linear-gradient(
+        90deg,
+        var(--shimmer-base) 25%,
+        var(--shimmer-highlight) 50%,
+        var(--shimmer-base) 75%
+    );
+    background-size: 200px 100%;
+    animation: exam-room-shimmer 1.5s infinite;
+    border-radius: 4px;
+}
+.exam-room-page .shimmer-separator {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin: 0.5rem 0;
+}
+.exam-room-page .shimmer-message {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 0.5rem;
+    font-style: italic;
+}
+
+@keyframes exam-room-shimmer {
+    0%   { background-position: -200px 0; }
+    100% { background-position: calc(200px + 100%) 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .exam-room-page .shimmer-back-btn,
+    .exam-room-page .shimmer-header-title,
+    .exam-room-page .shimmer-question-block,
+    .exam-room-page .shimmer-image-block,
+    .exam-room-page .shimmer-radio,
+    .exam-room-page .shimmer-option-text {
+        animation: none;
+        background: var(--shimmer-base);
+    }
+}
+
+/* ================================================================
+   RESPONSIVE
+   ================================================================ */
+@media (max-width: 640px) {
+    .exam-room-page .exam-header,
+    .exam-room-page .revision-header {
+        padding: 0.5rem 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .exam-room-page .exam-main { flex-direction: column; }
+    .exam-room-page .question-section {
+        flex: 1 1 auto;
+        border-right: none;
+        padding: 1rem 1rem 0.5rem;
+    }
+    .exam-room-page .nav-sidebar {
+        flex: 0 0 auto;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 0.5rem 1rem;
+        border-left: none;
+        border-top: 2px solid var(--border);
+        background: var(--bg-card);
+    }
+    .exam-room-page .nav-controls {
+        flex-direction: row;
+        gap: 0.5rem;
+        align-items: center;
+        flex: 1;
+    }
+    .exam-room-page .question-grid {
+        flex-direction: row;
+        max-height: none;
+        gap: 0.5rem;
+        overflow-x: auto;
+        flex: 1;
+    }
+    .exam-room-page .q-btn {
+        width: 36px;
+        height: 36px;
+        aspect-ratio: auto;
+        font-size: 0.75rem;
+    }
+    .exam-room-page .btn-nav { display: none; }
+    .exam-room-page .btn-submit {
+        margin-top: 0;
+        margin-left: 0.5rem;
+        white-space: nowrap;
+        padding: 0.5rem 1rem;
+        width: auto;
+    }
+
+    .exam-room-page .revision-main { padding: 0.5rem; }
+    .exam-room-page .revision-question-card { padding: 1rem; }
+    .exam-room-page .revision-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .exam-room-page #shared-layout .floating-discuss-btn {
+        bottom: 16px;
+        right: 12px;
+        width: 48px;
+        height: 48px;
+        font-size: 1.1rem;
+    }
+    .exam-room-page #shared-layout .discussion-sheet { border-radius: 16px 16px 0 0; }
+}
+
+@media (max-width: 480px) {
+    .exam-room-page .revision-main { padding: 0.75rem 0.75rem 4rem; }
+    .exam-room-page .revision-q-header { gap: 0.25rem; }
+    .exam-room-page .revision-footer { flex-direction: column; align-items: stretch; }
+    .exam-room-page .revision-footer .btn {
+        width: 100%;
+        min-width: 80px;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.85rem;
+    }
+}

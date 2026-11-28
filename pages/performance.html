@@ -1,0 +1,766 @@
+<section class="page performance-page" data-page="performance" data-script="/scripts/pages/performance.js"
+  data-style="/css/performance.css" data-title="Performance" data-auth="required" data-cache="true"
+  data-transition="fade">
+  <!-- Shimmer overlay -->
+  <div id="shimmer-overlay">
+    <div class="shimmer-header">
+      <div class="shimmer-logo">
+        <div class="shimmer-logo-icon"></div>
+        <div class="shimmer-logo-text"></div>
+      </div>
+      <div class="shimmer-header-actions">
+        <div class="shimmer-btn-icon"></div>
+        <div class="shimmer-btn-icon"></div>
+        <div class="shimmer-btn-icon"></div>
+      </div>
+    </div>
+    <div class="shimmer-title"></div>
+    <div class="shimmer-tabs">
+      <div class="shimmer-tab"></div>
+      <div class="shimmer-tab"></div>
+      <div class="shimmer-tab"></div>
+      <div class="shimmer-tab"></div>
+    </div>
+    <div class="shimmer-grid">
+      <div class="shimmer-card">
+        <div class="label"></div>
+        <div class="value"></div>
+      </div>
+      <div class="shimmer-card">
+        <div class="label"></div>
+        <div class="value"></div>
+      </div>
+      <div class="shimmer-card">
+        <div class="label"></div>
+        <div class="value"></div>
+      </div>
+      <div class="shimmer-card">
+        <div class="label"></div>
+        <div class="value"></div>
+      </div>
+      <div class="shimmer-card">
+        <div class="label"></div>
+        <div class="value"></div>
+      </div>
+    </div>
+    <div class="shimmer-chart-area"></div>
+    <div class="shimmer-two-col">
+      <div class="shimmer-col">
+        <div class="line long"></div>
+        <div class="line"></div>
+        <div class="line short"></div>
+        <div class="line"></div>
+      </div>
+      <div class="shimmer-col">
+        <div class="line long"></div>
+        <div class="line"></div>
+        <div class="line short"></div>
+        <div class="line"></div>
+      </div>
+    </div>
+    <div class="shimmer-footer">
+      <div class="shimmer-footer-item"></div>
+      <div class="shimmer-footer-item"></div>
+      <div class="shimmer-footer-item"></div>
+      <div class="shimmer-footer-item"></div>
+    </div>
+  </div>
+
+  <!-- Real content -->
+  <div id="real-content" class="page-container">
+
+    <!-- Fixed header -->
+    <header>
+      <div class="logo">
+        <img src="/assets/images/logo.png" alt="Logo" width="40" height="40" />
+        <span>MedVix</span>
+      </div>
+      <div class="header-actions">
+        <button id="notifBtn" class="btn-icon" title="Notifications">🔔</button>
+        <span class="streak-badge">🔥 <span id="streak">0</span></span>
+        <button id="themeToggle" class="btn-outline">🌓</button>
+      </div>
+    </header>
+
+    <main>
+      <h1>Performance Analytics</h1>
+
+      <!-- Tabs (6) -->
+      <div class="tabs" id="tabsContainer">
+        <button class="tab-button active" data-tab="summary-tab">📊 Summary</button>
+        <button class="tab-button" data-tab="insights-tab">🧠 Insights</button>
+        <button class="tab-button" data-tab="subjects-tab">📚 Subjects</button>
+        <button class="tab-button" data-tab="downloaded-tab">📥 Downloaded</button>
+        <button class="tab-button" data-tab="planner-tab">📅 Planner</button>
+        <button class="tab-button" data-tab="academic-tab">🎓 Academic Profile</button>
+      </div>
+
+      <!-- ─── SUMMARY TAB ─── -->
+      <div id="summary-tab" class="tab-content active">
+        <div class="summary-grid">
+          <div class="stat-card">
+            <div class="stat-label">Exams Taken</div>
+            <div class="stat-value" id="total-exams">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Questions</div>
+            <div class="stat-value" id="total-questions">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Avg Score</div>
+            <div class="stat-value" id="avg-score">0%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Study Time</div>
+            <div class="stat-value" id="total-time">0h</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Best Score</div>
+            <div class="stat-value" id="best-score">0%</div>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <div class="chart-header">
+            <h2>📈 Analytics</h2>
+            <div class="chart-type-selector">
+              <button class="chart-btn active" data-chart="score">Score Trend</button>
+              <button class="chart-btn" data-chart="weekly">Weekly Study</button>
+              <button class="chart-btn" data-chart="subject">Subject Mastery</button>
+              <button class="chart-btn" data-chart="accuracy">Accuracy</button>
+              <button class="chart-btn" data-chart="time-dist">Time Distribution</button>
+              <button class="chart-btn" data-chart="radar">Radar</button>
+            </div>
+          </div>
+          <div class="chart-container" id="chart-container">
+            <canvas id="main-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="two-column">
+          <div class="card">
+            <h2>📊 Study Habits</h2>
+            <div class="stats-list">
+              <p><strong>Best day:</strong> <span id="best-day"></span></p>
+              <p><strong>Best time:</strong> <span id="best-time"></span></p>
+              <p><strong>Avg session:</strong> <span id="avg-session"></span></p>
+              <p><strong>Consistency:</strong> <span id="consistency"></span></p>
+            </div>
+          </div>
+          <div class="card">
+            <h2>⚠️ Weak Areas</h2>
+            <div id="weak-areas-list"></div>
+            <button id="weakStudyBtn" class="btn-small">Study Weak Areas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── INSIGHTS TAB (NEW) ─── -->
+      <div id="insights-tab" class="tab-content">
+        <h2 style="margin:0.5rem 0 0.75rem 0;">🧠 Learning Insights</h2>
+        <p style="color:var(--text-muted);font-size:0.85rem;margin:0 0 1rem 0;">
+          Personalized analysis from the on-device learning engine — offline, deterministic, uncertainty-aware.
+        </p>
+
+        <!-- ─── MEDVIX LEARNING INSIGHTS (engine-narrated) ───
+             Populated by renderMedVixInsights() in performance.js.
+             Declared explicitly so the initial paint is stable —
+             JS finds it via getElementById('medvix-insights'). -->
+        <div class="card" id="medvix-insights">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+            <h2 style="margin:0;">📈 Engine Analysis</h2>
+            <span style="font-size:0.7rem;color:var(--text-muted);">Local engine · offline · truthful</span>
+          </div>
+          <div class="card-body" id="medvix-insights-body">
+            <p class="no-data">Analysing your history...</p>
+          </div>
+        </div>
+
+        <!-- ─── PERSONALIZED RECOMMENDATIONS ───
+             Populated by renderRecommendations() in performance.js. -->
+        <div class="card recommendations-card">
+          <h2>🎯 Personalized Recommendations</h2>
+          <div id="recommendations-list"></div>
+        </div>
+      </div>
+
+      <!-- ─── SUBJECTS TAB ─── -->
+      <div id="subjects-tab" class="tab-content">
+        <h2>Subject Mastery</h2>
+        <div id="subject-mastery" class="subject-mastery"></div>
+      </div>
+
+      <!-- ─── DOWNLOADED TAB ─── -->
+      <div id="downloaded-tab" class="tab-content">
+        <h2>Downloaded Exams (last 10)</h2>
+        <div id="downloaded-list" class="downloaded-list"></div>
+      </div>
+
+      <!-- ─── PLANNER TAB ─── -->
+      <div id="planner-tab" class="tab-content">
+        <div class="planner-container">
+          <h2 style="margin:0.5rem 0 0.25rem 0;">📚 MedVix Study Planner</h2>
+
+          <div class="planner-button-bar" id="planner-button-bar">
+            <button class="planner-btn active" data-planner="timetable">🗓️ Timetable</button>
+            <button class="planner-btn" data-planner="topics">📖 Topic Planner</button>
+            <button class="planner-btn" data-planner="sessions">⏱️ Study Sessions</button>
+            <button class="planner-btn" data-planner="streaks">🔥 Study Streaks</button>
+            <button class="planner-btn" data-planner="reminders">🔔 Reminders</button>
+            <button class="planner-btn" data-planner="exams">📅 Exam Countdown</button>
+            <button class="planner-btn" data-planner="checklist">✅ Checklist</button>
+            <button class="planner-btn" data-planner="ai">🤖 AI Planner</button>
+          </div>
+
+          <div id="planner-timetable" class="planner-module-container active">
+            <div class="planner-module">
+              <h3>🗓️ Timetable</h3>
+              <div class="timetable-grid" id="timetable-container"></div>
+              <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <select id="tt-day-select"
+                  style="padding:0.4rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary);">
+                  <option value="Monday">Monday</option>
+                  <option value="Tuesday">Tuesday</option>
+                  <option value="Wednesday">Wednesday</option>
+                  <option value="Thursday">Thursday</option>
+                  <option value="Friday">Friday</option>
+                  <option value="Saturday">Saturday</option>
+                  <option value="Sunday">Sunday</option>
+                </select>
+                <input id="tt-time" type="text" placeholder="08:00–10:00"
+                  style="padding:0.4rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary); width:140px;">
+                <input id="tt-subject" type="text" placeholder="Subject / activity"
+                  style="padding:0.4rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary); flex:1; min-width:140px;">
+                <button id="addTimetableBtn"
+                  style="padding:0.4rem 1rem; background:var(--accent); color:#fff; border:none; border-radius:var(--radius-sm); cursor:pointer;">+
+                  Add</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="planner-topics" class="planner-module-container">
+            <div class="planner-module">
+              <h3>📖 Topic Planner</h3>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+                <input id="tp-subject" type="text" placeholder="Subject"
+                  style="padding:0.4rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary); flex:1; min-width:120px;">
+                <input id="tp-topic" type="text" placeholder="Topic"
+                  style="padding:0.4rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary); flex:1; min-width:120px;">
+                <select id="tp-status"
+                  style="padding:0.4rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary);">
+                  <option value="not-started">🔴 Not Started</option>
+                  <option value="in-progress">🟡 In Progress</option>
+                  <option value="needs-revision">🔵 Needs Revision</option>
+                  <option value="completed">🟢 Completed</option>
+                </select>
+                <button id="addTopicBtn"
+                  style="padding:0.4rem 1rem; background:var(--accent); color:#fff; border:none; border-radius:var(--radius-sm); cursor:pointer;">+
+                  Add</button>
+              </div>
+              <div id="topic-planner-list" class="topic-list"></div>
+            </div>
+          </div>
+
+          <div id="planner-sessions" class="planner-module-container">
+            <div class="planner-module">
+              <h3>⏱️ Study Sessions</h3>
+              <div class="session-stats">
+                <div class="session-stat">
+                  <div class="num" id="ss-today">0h</div>
+                  <div class="label">Today</div>
+                </div>
+                <div class="session-stat">
+                  <div class="num" id="ss-week">0h</div>
+                  <div class="label">This Week</div>
+                </div>
+                <div class="session-stat">
+                  <div class="num" id="ss-avg">0m</div>
+                  <div class="label">Avg Session</div>
+                </div>
+              </div>
+              <div class="session-form">
+                <input id="ss-subject" type="text" placeholder="Subject" />
+                <input id="ss-topic" type="text" placeholder="Topic" />
+                <input id="ss-start" type="datetime-local" />
+                <input id="ss-end" type="datetime-local" />
+                <textarea id="ss-notes" placeholder="Optional notes"></textarea>
+                <button id="addSessionBtn">Log Session</button>
+              </div>
+              <div id="session-log" class="session-log"></div>
+            </div>
+          </div>
+
+          <div id="planner-streaks" class="planner-module-container">
+            <div class="planner-module">
+              <h3>🔥 Study Streaks</h3>
+              <div class="streak-display">
+                <div class="streak-item"><span class="emoji">🔥</span>
+                  <div class="count" id="streak-current">0</div>
+                  <div class="label">Current Streak</div>
+                </div>
+                <div class="streak-item"><span class="emoji">🏆</span>
+                  <div class="count" id="streak-longest">0</div>
+                  <div class="label">Longest Streak</div>
+                </div>
+                <div class="streak-item"><span class="emoji">📅</span>
+                  <div class="count" id="streak-month">0/0</div>
+                  <div class="label">This Month</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="planner-reminders" class="planner-module-container">
+            <div class="planner-module">
+              <h3>🔔 Study Reminders</h3>
+              <div class="reminder-list" id="reminder-list">
+                <div class="reminder-item"><span class="icon">⏳</span> Loading reminders…</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="planner-exams" class="planner-module-container">
+            <div class="planner-module">
+              <h3>📅 Exam Countdown</h3>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+                <input id="ec-name" type="text" placeholder="Exam name"
+                  style="padding:0.4rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary); flex:1; min-width:120px;">
+                <input id="ec-date" type="date"
+                  style="padding:0.4rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary);">
+                <button id="addExamBtn"
+                  style="padding:0.4rem 1rem; background:var(--accent); color:#fff; border:none; border-radius:var(--radius-sm); cursor:pointer;">+
+                  Add Exam</button>
+              </div>
+              <div id="exam-cards" class="exam-cards"></div>
+            </div>
+          </div>
+
+          <div id="planner-checklist" class="planner-module-container">
+            <div class="planner-module">
+              <h3>✅ Daily Checklist</h3>
+              <div class="checklist-progress">
+                <div class="progress-ring" id="checklist-ring">0%</div>
+                <div class="progress-text" id="checklist-text">0 / 0 completed</div>
+              </div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+                <input id="cl-task" type="text" placeholder="Task name"
+                  style="padding:0.4rem 0.6rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-secondary); color:var(--text-primary); flex:1; min-width:120px;">
+                <button id="addChecklistBtn"
+                  style="padding:0.4rem 1rem; background:var(--accent); color:#fff; border:none; border-radius:var(--radius-sm); cursor:pointer;">+
+                  Add</button>
+              </div>
+              <div id="checklist-items" class="checklist-items"></div>
+            </div>
+          </div>
+
+          <div id="planner-ai" class="planner-module-container">
+            <div class="planner-module">
+              <h3>🤖 AI Study Planner <span class="badge">Premium</span></h3>
+              <div class="ai-planner-box">
+                <span class="premium-tag">✦ Premium Feature</span>
+                <div class="ai-form">
+                  <input id="ai-exam-date" type="date" placeholder="Exam date" />
+                  <input id="ai-subjects" type="text" placeholder="Subjects (comma separated)" />
+                  <input id="ai-hours" type="number" placeholder="Study hours/day" min="1" max="24" value="4" />
+                  <input id="ai-weak" type="text" placeholder="Weak subjects" />
+                  <input id="ai-time" type="text" placeholder="Preferred times (e.g. 08:00-12:00)" />
+                  <button id="generateAIPlanBtn">✨ Generate Plan</button>
+                </div>
+                <div id="ai-result" class="ai-result">Enter your details and click Generate Plan.</div>
+
+                <div class="ai-actions" id="ai-actions" style="display:none;">
+                  <button class="btn-adopt" id="adoptAIPlanBtn">✅ Adopt Plan</button>
+                  <button class="btn-regenerate" id="regenerateAIPlanBtn">🔄 Regenerate</button>
+                  <button class="btn-amend" id="amendAIPlanBtn">✏️ Amend Plan</button>
+                  <button class="btn-cancel" id="cancelAIPlanBtn">❌ Cancel</button>
+                </div>
+
+                <div class="amend-area" id="amend-area">
+                  <textarea id="amend-text" placeholder="Describe your amendments..."></textarea>
+                  <button id="sendAmendmentBtn">📤 Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /planner-container -->
+      </div><!-- /planner-tab -->
+
+      <!-- ─── ACADEMIC PROFILE TAB ─── -->
+      <div id="academic-tab" class="tab-content">
+        <div class="academic-container">
+          <h2 style="margin:0.5rem 0 0.25rem 0;">🎓 Academic Profile</h2>
+
+          <div class="academic-button-bar" id="academic-button-bar">
+            <button class="academic-btn active" data-academic="overview">🏠 Overview</button>
+            <button class="academic-btn" data-academic="mpre">📊 MPREv2</button>
+            <button class="academic-btn" data-academic="competition">🏆 Competition</button>
+            <button class="academic-btn" data-academic="growth">🎖️ Growth</button>
+            <button class="academic-btn" data-academic="activity">⚙️ Activity</button>
+          </div>
+
+          <!-- ─── 1. Overview ─── -->
+          <div id="academic-overview" class="academic-module-container active">
+            <div class="academic-module">
+              <h3>🏠 Overview <span class="badge">Who am I academically?</span></h3>
+
+              <div class="hero-card">
+                <div class="avatar" id="avatar-container" onclick="document.getElementById('avatar-upload').click()"
+                  style="cursor:pointer;">
+                  <img id="avatar-img" src=""
+                    style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:none;" />
+                  <span id="avatar-initials" style="display:flex;">FW</span>
+                </div>
+                <div>
+                  <div class="name" id="academic-name">Loading...</div>
+                  <div class="year" id="academic-year">Year 2 · MBChB</div>
+                  <div class="rank-badge" id="academic-rank-badge">🏆 Expert</div>
+                  <div class="mpre-score" id="academic-mpre-score">2678</div>
+                  <div class="rank-label" id="academic-rank-label">Top 8% · MPREv2</div>
+                </div>
+              </div>
+
+              <div class="stat-grid-2x2">
+                <div class="stat-card-sm">
+                  <div class="num" id="academic-exams">0</div>
+                  <div class="label">Exams</div>
+                </div>
+                <div class="stat-card-sm">
+                  <div class="num" id="academic-questions">0</div>
+                  <div class="label">Questions</div>
+                </div>
+                <div class="stat-card-sm">
+                  <div class="num" id="academic-accuracy">0%</div>
+                  <div class="label">Accuracy</div>
+                </div>
+                <div class="stat-card-sm">
+                  <div class="num" id="academic-streak">0</div>
+                  <div class="label">Study Streak</div>
+                </div>
+              </div>
+
+              <!-- Real Doughnut Chart for Accuracy -->
+              <div
+                style="background:var(--bg-secondary); border-radius:var(--radius-small); padding:1rem; margin-bottom:1.5rem; text-align:center;">
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.5rem;">Accuracy Distribution
+                </div>
+                <div style="width:100%; max-width:250px; margin:0 auto;">
+                  <canvas id="overview-pie-chart"></canvas>
+                </div>
+              </div>
+
+              <div class="mini-achievement" id="latest-badge-container">
+                <span class="icon">🏅</span>
+                <div class="info">
+                  <div class="title" id="latest-badge-title">No badges yet</div>
+                  <div class="sub" id="latest-badge-sub">Keep studying!</div>
+                </div>
+              </div>
+
+              <div class="quick-links">
+                <div class="quick-link" data-tab="summary-tab">Subject Performance <span class="arrow">→</span></div>
+                <div class="quick-link" data-tab="insights-tab">Learning Insights <span class="arrow">→</span></div>
+                <div class="quick-link" data-tab="subjects-tab">Exam History <span class="arrow">→</span></div>
+                <div class="quick-link" data-tab="planner-tab">Study Planner <span class="arrow">→</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ─── 2. MPREv2 Analytics ─── -->
+          <div id="academic-mpre" class="academic-module-container">
+            <div class="academic-module">
+              <h3>📊 MPREv2 Analytics <span class="badge">Why this rating?</span></h3>
+
+              <div class="rating-card">
+                <div class="score" id="academic-mpre-score-val">0</div>
+                <div class="stars" id="academic-mpre-stars">☆☆☆☆☆</div>
+                <div class="rank-label" id="academic-mpre-rank">Seed</div>
+              </div>
+
+              <!-- Real Radar Chart for Factors -->
+              <div
+                style="background:var(--bg-secondary); border-radius:var(--radius-small); padding:1rem; margin-bottom:1.5rem; text-align:center;">
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.5rem;">Factor Analysis (Radar)
+                </div>
+                <div style="width:100%; max-width:350px; margin:0 auto;">
+                  <canvas id="mpre-radar-chart"></canvas>
+                </div>
+              </div>
+
+              <!-- Real Doughnut Chart for Factor Weights -->
+              <div
+                style="background:var(--bg-secondary); border-radius:var(--radius-small); padding:1rem; margin-bottom:1.5rem; text-align:center;">
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.5rem;">Factor Weight Distribution
+                </div>
+                <div style="width:100%; max-width:250px; margin:0 auto;">
+                  <canvas id="mpre-doughnut-chart"></canvas>
+                </div>
+              </div>
+
+              <div class="progress-bar-list" id="mpre-progress-bars">
+                <!-- Generated dynamically via JS -->
+              </div>
+
+              <div class="timeline" id="mpre-timeline">
+                <!-- Generated dynamically via JS -->
+              </div>
+
+              <div class="ai-summary">
+                <div class="title">🧠 Learning Insights</div>
+                <div class="body" id="ai-recommendation-body">
+                  Answer a few questions to unlock personalized learning insights.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ─── 3. Competition ─── -->
+          <div id="academic-competition" class="academic-module-container">
+            <div class="academic-module">
+              <h3>🏆 Competition <span class="badge">How do I compare?</span></h3>
+
+              <div class="leaderboard-tabs">
+                <button class="active" data-leaderboard="global">Global</button>
+                <button data-leaderboard="school">School</button>
+                <button data-leaderboard="friends">Friends</button>
+                <button data-leaderboard="weekly">Weekly</button>
+                <button data-leaderboard="monthly">Monthly</button>
+              </div>
+
+              <table class="leaderboard-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>MPRE</th>
+                    <th>Δ</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                  <tr>
+                    <td colspan="4" style="text-align:center;color:var(--text-muted);">Loading leaderboard...</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="timeline" id="comp-timeline">
+                <!-- Generated dynamically via JS -->
+              </div>
+
+              <div class="stat-grid-2x2">
+                <div class="stat-card-sm">
+                  <div class="num" id="comp-wins">0</div>
+                  <div class="label">Wins</div>
+                </div>
+                <div class="stat-card-sm">
+                  <div class="num" id="comp-top3">0</div>
+                  <div class="label">Top 3</div>
+                </div>
+                <div class="stat-card-sm">
+                  <div class="num" id="comp-challenges">0</div>
+                  <div class="label">Challenges</div>
+                </div>
+                <div class="stat-card-sm">
+                  <div class="num" id="comp-winrate">0%</div>
+                  <div class="label">Win Rate</div>
+                </div>
+              </div>
+
+              <div
+                style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-top:1px solid var(--border); margin-top:0.5rem;">
+                <div style="font-size:0.8rem;color:var(--text-muted);">Rank History</div>
+                <div id="rank-history-container" style="display:flex; gap:0.3rem; font-size:0.7rem; flex-wrap:wrap;">
+                  <!-- Generated via JS -->
+                </div>
+              </div>
+
+              <div class="mini-achievement" style="margin-top:1rem;">
+                <span class="icon">👑</span>
+                <div class="info">
+                  <div class="title" id="rival-title">Closest Rival: None</div>
+                  <div class="sub" id="rival-sub">Keep competing to find your rival!</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ─── 4. Growth ─── -->
+          <div id="academic-growth" class="academic-module-container">
+            <div class="academic-module">
+              <h3>🎖️ Growth <span class="badge">Am I building good habits?</span></h3>
+
+              <div class="badge-gallery" id="badge-gallery">
+                <!-- Generated via JS -->
+              </div>
+
+              <div class="progress-bar-list">
+                <div class="progress-bar-item">
+                  <div class="row"><span class="label">Question Crusher</span><span class="value"
+                      id="growth-questions-crusher">0 / 10,000</span></div>
+                  <div class="track">
+                    <div class="fill" id="growth-questions-fill" style="width:0%;"></div>
+                  </div>
+                </div>
+                <div class="progress-bar-item">
+                  <div class="row"><span class="label">Study Streak</span><span class="value"
+                      id="growth-streak-progress">0 / 30</span></div>
+                  <div class="track">
+                    <div class="fill" id="growth-streak-fill" style="width:0%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-bottom:1.5rem;">
+                <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;">Study Heatmap</div>
+                <div class="heatmap" id="study-heatmap">
+                  <!-- Generated via JS -->
+                </div>
+              </div>
+
+              <div class="stat-grid-2x2">
+                <div class="stat-card-sm">
+                  <div class="num" id="growth-avg-q">0</div>
+                  <div class="label">Avg Questions/day</div>
+                </div>
+                <div class="stat-card-sm">
+                  <div class="num" id="growth-best-time">—</div>
+                  <div class="label">Best Time</div>
+                </div>
+                <div class="stat-card-sm">
+                  <div class="num" id="growth-longest">0</div>
+                  <div class="label">Longest Session</div>
+                </div>
+                <div class="stat-card-sm">
+                  <div class="num" id="growth-avg-session">0</div>
+                  <div class="label">Avg Session (min)</div>
+                </div>
+              </div>
+
+              <div
+                style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-small);padding:1rem;margin-top:0.5rem;">
+                <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.75rem;">Learning Trends</div>
+                <div style="display:flex;gap:2rem;flex-wrap:wrap;justify-content:center;">
+                  <div>
+                    <div style="font-size:0.7rem;color:var(--text-muted);text-align:center;">Questions</div>
+                    <div id="questions-trend-chart"
+                      style="display:flex;align-items:flex-end;gap:4px;height:60px;padding-top:10px;">
+                      <!-- Generated via JS -->
+                    </div>
+                  </div>
+                  <div>
+                    <div style="font-size:0.7rem;color:var(--text-muted);text-align:center;">Study Hours</div>
+                    <div id="hours-trend-chart"
+                      style="display:flex;align-items:flex-end;gap:4px;height:60px;padding-top:10px;">
+                      <!-- Generated via JS -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ─── 5. Activity ─── -->
+          <div id="academic-activity" class="academic-module-container">
+            <div class="academic-module">
+              <h3>⚙️ Activity <span class="badge">What have I done recently?</span></h3>
+
+              <div class="timeline" id="activity-feed">
+                <!-- Generated via JS -->
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1.5rem;"
+                id="notifications-container">
+                <!-- Generated via JS -->
+              </div>
+
+              <div style="margin-bottom:1.5rem;">
+                <div style="font-size:0.9rem;font-weight:500;margin-bottom:0.5rem;">Privacy</div>
+                <div class="toggle-row"><span>Public Profile</span>
+                  <div class="toggle-switch on" id="toggle-public">
+                    <div class="knob"></div>
+                  </div>
+                </div>
+                <div class="toggle-row"><span>Show Rank</span>
+                  <div class="toggle-switch on" id="toggle-rank">
+                    <div class="knob"></div>
+                  </div>
+                </div>
+                <div class="toggle-row"><span>Show MPRE</span>
+                  <div class="toggle-switch on" id="toggle-mpre">
+                    <div class="knob"></div>
+                  </div>
+                </div>
+                <div class="toggle-row"><span>Show Badges</span>
+                  <div class="toggle-switch" id="toggle-badges">
+                    <div class="knob"></div>
+                  </div>
+                </div>
+                <div class="toggle-row"><span>Show Competition</span>
+                  <div class="toggle-switch" id="toggle-competition">
+                    <div class="knob"></div>
+                  </div>
+                </div>
+              </div>
+
+              <button id="shareProfileBtn" class="share-btn-large">📤 Share Academic Profile</button>
+              <button id="copyProfileBtn" class="share-btn-secondary">🔗 Copy Profile Link</button>
+
+              <div class="ai-summary" style="margin-top:1.5rem;">
+                <div class="title">🧠 Learning Summary</div>
+                <div class="body" id="academic-summary-body">
+                  Answer a few questions to unlock your learning summary.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /academic-container -->
+      </div><!-- /academic-tab -->
+
+      <!-- Footer navigation -->
+      <div class="app-footer">
+        <button class="footer-btn" data-route="subjects" title="Subjects">📚
+          <span>Subjects</span>
+        </button>
+
+        <button class="footer-btn" data-route="ai" title="AI Tutor">🤖
+          <span>AI Tutor</span>
+        </button>
+
+        <button class="footer-btn" data-route="notes" title="Notes">📝
+          <span>Notes</span>
+        </button>
+
+        <button class="footer-btn" data-route="profile" title="Profile">👤
+          <span>Profile</span>
+        </button>
+
+      </div>
+    </main>
+  </div>
+
+
+  <!-- Share Modal -->
+  <div id="share-modal" class="modal-overlay" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Share Exam</h3>
+        <button id="closeShareModalBtn" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Share this link with others. They can view the exam results without logging in.</p>
+        <div style="display:flex; gap:0.5rem; margin:1rem 0;">
+          <input type="text" id="share-link" readonly style="flex:1; padding:0.5rem;" />
+          <button id="copyShareLinkBtn" class="btn-secondary">Copy</button>
+          <button id="shareNativeBtn" class="btn-secondary">📤 Share</button>
+        </div>
+        <p class="small">Anyone with this link can view your exam results.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for avatar upload -->
+  <input type="file" id="avatar-upload" accept="image/*" style="display:none;" />
+
+  <!-- Templates for planner modules (if needed) – not used in this fragment -->
+</section>

@@ -1,0 +1,522 @@
+/* ==========================================================================
+   SIGNUP — page-specific styles (4-step flow with Google Sign-Up)
+   Root wrapper: .signup-page (from <section class="page signup-page">)
+
+   Requires common.css (tokens, reset, header-row base, buttons base,
+   .error-message, input/label base, keyframes fadeSlide/spin/slideUp,
+   focus-visible default).
+
+   Adds ONLY: page-sticky header shell, logo-area, nav links, multi-step
+   form, Google button + click guard, "or" divider, linking modal,
+   password reveal + strength meter, checkbox tweaks, success step,
+   instruction banner, auto-save indicator, dark-theme overrides,
+   loading state, responsive.
+
+   7-RULE COMPLIANCE
+   Rule 1: every selector prefixed with .signup-page (~55 selectors),
+           including the previously-bare element overrides (h1, label,
+           input/select/textarea, small/.small, footer, button:disabled,
+           input:disabled, *:focus-visible).
+   Rule 2: N/A (no grids).
+   Rule 3: box-sizing: border-box on layout containers.
+   Rule 4: N/A (no viewport units).
+   Rule 5: ALL element overrides scoped. The `.dark-theme` overrides
+           prefixed with `.dark-theme .signup-page ...`.
+   Rule 6: N/A (no dropdowns on this page).
+   Rule 7: N/A (no loaders).
+   ========================================================================== */
+
+/* ---------- Page-sticky fixed header ----------
+   Previously bare .fixed-header — every page's fixed-header inherited
+   this file's sticky positioning. Now scoped. */
+.signup-page .fixed-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 1rem;
+    /* Rule 6: keep future dropdowns unclipped */
+    overflow: visible;
+}
+
+/* ---------- Logo area (inside .header-row) ---------- */
+.signup-page .header-row .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+.signup-page .header-row .logo-area img {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+.signup-page .header-row .logo-area span {
+    font-weight: 600;
+    font-size: 1.2rem;
+}
+
+/* ---------- Nav links (back + login) ---------- */
+.signup-page .header-row .nav-link {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0.3rem 0.6rem;
+}
+.signup-page .header-row .nav-link:hover {
+    color: var(--text-primary);
+    text-decoration: underline;
+}
+.signup-page .header-row .login-link { font-weight: 500; }
+.signup-page .header-row .login-link:hover { color: var(--accent); }
+
+/* ---------- Form container override ----------
+   Previously bare .form-container — every page's form-container grew to
+   650px after signup.css loaded. Now scoped. */
+.signup-page .form-container {
+    max-width: 650px;
+    width: 100%;
+    margin: 2rem auto;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+}
+
+/* ---------- Page heading ----------
+   Previously bare `h1 { font-size: 1.8rem; text-align: center }` — EVERY
+   h1 on every page loaded after signup.css got these values. Now scoped. */
+.signup-page h1 {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+    text-align: center;
+}
+
+.signup-page .step-indicator {
+    text-align: center;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 2rem;
+    padding: 0.5rem;
+    box-sizing: border-box;
+    background: rgba(var(--accent-rgb), 0.1);
+    border-radius: 9999px;
+    font-size: 0.9rem;
+}
+
+/* Step transitions (keyframes come from common's fadeSlide) */
+.signup-page .step {
+    animation: fadeSlide 0.4s ease;
+}
+
+/* ==========================================================================
+   STEP 1 — Google button + click guard + "or" divider + full-width button
+   ========================================================================== */
+
+/* Google button container — holds the GIS iframe */
+.signup-page .google-signin-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 0.5rem;
+    transition: opacity 0.15s ease, filter 0.15s ease;
+}
+.signup-page .google-signin-container iframe {
+    margin: 0 auto;
+    max-width: 100%;
+}
+
+/* Transparent overlay that blocks clicks until the user accepts ToS */
+.signup-page .google-click-guard {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    cursor: pointer;
+    background: transparent;
+}
+
+/* ─── Google sign-up gated state ─────────────────────────────────────────── */
+.signup-page .google-signin-container.is-terms-gated {
+    opacity: 0.55;
+    filter: grayscale(0.35);
+    cursor: not-allowed;
+}
+.signup-page .google-signin-container.is-terms-gated .google-click-guard {
+    cursor: not-allowed;
+}
+.signup-page .google-signin-container.is-terms-gated > *:not(.google-click-guard) {
+    pointer-events: none;
+}
+
+/* "or" divider between Google and Email/Phone */
+.signup-page .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1rem 0 1.25rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-transform: lowercase;
+}
+.signup-page .auth-divider::before,
+.signup-page .auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+/* Full-width primary/secondary buttons */
+.signup-page .btn-block {
+    width: 100%;
+    display: block;
+    box-sizing: border-box;
+    min-height: 44px;
+}
+
+/* ==========================================================================
+   FORM FIELDS (all steps)
+   ========================================================================== */
+
+.signup-page .form-group {
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+
+.signup-page .form-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.signup-page .form-row .half {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+/* ---------- Form label override ----------
+   Previously bare `label { margin-bottom: 0.5rem; font-size: 0.9rem }` —
+   every label on every page got these values. Now scoped. */
+.signup-page label {
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+/* ---------- Form input override ----------
+   Previously bare `input, select, textarea { padding: 0.75rem 1rem;
+   border-width: 2px; border-radius: var(--radius); font-size: 1rem }` —
+   EVERY input/select/textarea on every page loaded after signup.css got
+   a 2px border and wider padding. Now scoped. */
+.signup-page input,
+.signup-page select,
+.signup-page textarea {
+    padding: 0.75rem 1rem;
+    box-sizing: border-box;
+    border-width: 2px;
+    border-radius: var(--radius);
+    font-size: 1rem;
+}
+
+.signup-page input.error { border-color: var(--danger); }
+.signup-page input.error:focus {
+    box-shadow: 0 0 0 3px rgba(var(--danger-rgb), 0.1);
+}
+
+/* ---------- Password reveal button ---------- */
+.signup-page .reveal-btn {
+    position: absolute;
+    right: 1rem;
+    top: 2.5rem;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0.25rem;
+    font-size: 1.1rem;
+    transition: color 0.2s;
+}
+.signup-page .reveal-btn:hover { color: var(--accent); }
+
+/* ---------- Password strength meter ---------- */
+.signup-page .strength-meter {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    margin-top: 0.5rem;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    position: relative;
+}
+.signup-page .strength-meter .fill {
+    height: 100%;
+    transition: width 0.3s ease;
+}
+.signup-page .strength-meter.strength-weak   .fill { width: 33%;  background: var(--danger);  }
+.signup-page .strength-meter.strength-medium .fill { width: 66%;  background: var(--warning); }
+.signup-page .strength-meter.strength-strong .fill { width: 100%; background: var(--success); }
+
+.signup-page .strength-text {
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+    color: var(--text-muted);
+}
+
+/* ---------- Checkbox group ---------- */
+.signup-page .form-group.checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+.signup-page .form-group.checkbox label {
+    margin-bottom: 0;
+    font-weight: normal;
+    font-size: 0.9rem;
+}
+.signup-page .form-group.checkbox input[type="checkbox"] {
+    width: auto;
+    margin-top: 0.2rem;
+    accent-color: var(--accent);
+}
+
+/* ---------- Helper text override ----------
+   Previously bare `small, .small { display: block; font-size: 0.75rem;
+   color: var(--text-muted); margin-top: 0.25rem }` — every small/.small
+   element on every page got block display + top margin. Now scoped. */
+.signup-page small,
+.signup-page .small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+}
+
+/* ---------- Button group ---------- */
+.signup-page .button-group {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    justify-content: space-between;
+}
+.signup-page .button-group button {
+    flex: 1;
+    padding: 0.875rem;
+    box-sizing: border-box;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   STEP 4 — Success & Redirect
+   ========================================================================== */
+
+.signup-page .success-icon {
+    font-size: 4rem;
+    text-align: center;
+    margin: 1rem 0;
+    animation: signup-bounce 0.6s ease;
+}
+/* Renamed from `bounce` (generic, collision risk) */
+@keyframes signup-bounce {
+    0%, 100% { transform: translateY(0);     }
+    50%      { transform: translateY(-20px); }
+}
+
+.signup-page #step4 {
+    text-align: center;
+    padding: 2rem 1rem;
+    box-sizing: border-box;
+}
+.signup-page #step4 h2 {
+    margin: 1rem 0;
+    color: var(--success);
+}
+.signup-page #step4 p {
+    margin: 1rem 0 2rem;
+    color: var(--text-secondary);
+}
+.signup-page #step4 .btn-primary {
+    margin-top: 1.5rem;
+    min-width: 200px;
+}
+
+.signup-page #countdown {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--accent);
+}
+
+/* ---------- Instruction banner ---------- */
+.signup-page .instruction {
+    background: var(--bg-secondary);
+    padding: 1rem;
+    box-sizing: border-box;
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    border-left: 4px solid var(--accent);
+    color: var(--text-secondary);
+}
+
+/* ---------- Footer override ----------
+   Previously bare `footer { margin-top: 2rem; text-align: center }` —
+   every footer on every page got these values. Now scoped. */
+.signup-page footer {
+    margin-top: 2rem;
+    text-align: center;
+}
+.signup-page footer .btn-text {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+.signup-page footer .btn-text:hover { color: var(--accent); }
+
+/* ---------- Auto-save indicator ---------- */
+.signup-page .auto-save-indicator {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    background: var(--success);
+    color: #fff;
+    padding: 0.5rem 1rem;
+    box-sizing: border-box;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    box-shadow: var(--shadow);
+    animation: slideUp 0.3s ease;
+    z-index: 1000;
+}
+
+/* ==========================================================================
+   STEP 3 — Security Questions
+   ========================================================================== */
+.signup-page #step3 .form-group {
+    margin-bottom: 1.5rem;
+}
+.signup-page #step3 label {
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+}
+.signup-page #step3 input {
+    background: var(--bg-secondary);
+}
+
+/* ---------- Terms & Privacy links ---------- */
+.signup-page .form-group.checkbox a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+}
+.signup-page .form-group.checkbox a:hover { text-decoration: underline; }
+
+/* ==========================================================================
+   GOOGLE ACCOUNT-LINKING MODAL — scoped
+   ========================================================================== */
+.signup-page #google-link-modal .modal-body p {
+    margin-bottom: 0.75rem;
+    color: var(--text-secondary);
+}
+.signup-page #google-link-modal .modal-body strong {
+    color: var(--text-primary);
+}
+.signup-page #google-link-modal .modal-body .form-group {
+    margin-top: 1rem;
+}
+
+/* ---------- Disabled state ----------
+   Previously bare `button:disabled, input:disabled` — every disabled
+   input on every page got opacity: 0.5. Common handles button:disabled;
+   this adds input:disabled. Now scoped. */
+.signup-page button:disabled,
+.signup-page input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ---------- Focus-visible override ----------
+   Previously bare `*:focus-visible { outline: 3px solid var(--accent) }`
+   — EVERY focus ring app-wide became 3px (common: 2px) after signup.css
+   loaded. Now scoped. */
+.signup-page *:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---------- Loading state ---------- */
+.signup-page .form-container.loading {
+    opacity: 0.7;
+    pointer-events: none;
+    position: relative;
+}
+.signup-page .form-container.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    border: 4px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+/* ==========================================================================
+   DARK THEME — scoped
+   ========================================================================== */
+.dark-theme .signup-page input,
+.dark-theme .signup-page select,
+.dark-theme .signup-page textarea {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-dark);
+}
+.dark-theme .signup-page .instruction {
+    background-color: rgba(var(--accent-rgb), 0.2);
+}
+.dark-theme .signup-page .step-indicator {
+    background: rgba(var(--accent-rgb), 0.2);
+}
+.dark-theme .signup-page #google-link-modal .modal-body p {
+    color: var(--text-secondary);
+}
+.dark-theme .signup-page #google-link-modal .modal-body strong {
+    color: var(--text-primary);
+}
+.dark-theme .signup-page .google-signin-container.is-terms-gated {
+    opacity: 0.6;
+    filter: grayscale(0.45);
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 640px) {
+    .signup-page .form-container {
+        padding: 1.5rem;
+        margin: 1rem;
+        box-sizing: border-box;
+    }
+    .signup-page .form-row {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    .signup-page .button-group { flex-direction: column; }
+    .signup-page .button-group button { width: 100%; }
+    .signup-page h1 { font-size: 1.5rem; }
+    .signup-page .reveal-btn { top: 2.3rem; }
+    .signup-page #step4 .btn-primary {
+        min-width: unset;
+        width: 100%;
+    }
+}

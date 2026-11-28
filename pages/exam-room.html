@@ -1,0 +1,267 @@
+<section
+  class="page exam-room-page"
+  data-page="exam-room"
+  data-script="/scripts/pages/exam-room.js"
+  data-style="/css/exam-room.css"
+  data-title="Exam Room"
+  data-auth="required"
+  data-cache="true"
+  data-transition="fade"
+>
+  <!-- ========== SHIMMER OVERLAY ========== -->
+  <div id="shimmer-overlay">
+    <div class="shimmer-header">
+      <div class="shimmer-back-btn"></div>
+      <div class="shimmer-header-title"></div>
+    </div>
+    <div class="shimmer-content">
+      <div class="shimmer-question-block"></div>
+      <div class="shimmer-image-block"></div>
+      <div class="shimmer-option">
+        <div class="shimmer-radio"></div>
+        <div class="shimmer-option-text"></div>
+      </div>
+      <div class="shimmer-option">
+        <div class="shimmer-radio"></div>
+        <div class="shimmer-option-text"></div>
+      </div>
+      <div class="shimmer-option">
+        <div class="shimmer-radio"></div>
+        <div class="shimmer-option-text"></div>
+      </div>
+      <div class="shimmer-option">
+        <div class="shimmer-radio"></div>
+        <div class="shimmer-option-text"></div>
+      </div>
+      <div class="shimmer-separator"></div>
+      <div class="shimmer-message">🧠 Preparing your exam...</div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!--  STANDARD MODE LAYOUT                                       -->
+  <!-- ============================================================ -->
+  <div class="exam-container" id="standard-layout" style="display:none;">
+    <header class="exam-header">
+      <div class="header-left">
+        <div class="logo-small">
+          <img src="/assets/images/logo.png" alt="Logo" width="32" height="32">
+          <span>MedVix</span>
+        </div>
+        <div class="exam-meta">
+          <span id="subject-badge-std" class="badge"></span>
+          <span id="mode-badge-std" class="badge">Standard</span>
+        </div>
+      </div>
+      <div class="header-center">
+        <div id="timer-std" class="timer green">
+          <span id="timer-display-std">0:00</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="fullscreen-btn" class="btn-icon" title="Fullscreen">⛶</button>
+        <button id="distraction-btn" class="btn-icon" title="Distraction Free">🎯</button>
+        <button id="exit-btn" class="btn-text">Exit</button>
+      </div>
+    </header>
+    <main class="exam-main">
+      <section class="question-section">
+        <div class="question-header">
+          <span id="q-counter-std">Question 1 / 50</span>
+          <div>
+            <button id="flag-btn-std" class="btn-flag">🏴 Flag</button>
+          </div>
+        </div>
+        <div class="question-content">
+          <div id="q-text-std" class="question-text"></div>
+          <div id="q-image-std" class="question-image"></div>
+          <ul id="answers-list-std" class="answer-list"></ul>
+        </div>
+        <div class="question-footer">
+          <button id="prev-btn-std" class="btn-secondary">← Previous</button>
+          <button id="next-btn-std" class="btn-primary">Next →</button>
+        </div>
+      </section>
+      <aside class="nav-sidebar">
+        <div class="nav-controls">
+          <button id="prev-nav-std" class="btn-nav">▲</button>
+          <div id="nav-grid-std" class="question-grid"></div>
+          <button id="next-nav-std" class="btn-nav">▼</button>
+        </div>
+        <button id="submit-exam-btn" class="btn-submit">Submit Exam</button>
+      </aside>
+    </main>
+    <footer class="exam-footer">
+      <div class="progress-bar">
+        <div id="progress-fill-std" class="progress-fill" style="width:0%;"></div>
+      </div>
+      <div class="progress-stats"><span id="answered-count-std">0/50</span> answered</div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot answered"></span> Answered</div>
+        <div class="legend-item"><span class="dot flagged"></span> Flagged</div>
+        <div class="legend-item"><span class="dot current"></span> Current</div>
+        <div class="legend-item"><span class="dot unseen"></span> Unseen</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ============================================================ -->
+  <!--  REVISION MODE LAYOUT                                       -->
+  <!-- ============================================================ -->
+  <div class="revision-container" id="revision-layout" style="display:none;">
+    <header class="revision-header">
+      <div class="revision-header-left">
+        <button id="back-btn-rev" class="btn-back">← Back</button>
+        <span class="revision-title">📖 Revision</span>
+      </div>
+      <div class="revision-header-right">
+        <span id="mode-badge-rev" class="badge">Revision</span>
+      </div>
+    </header>
+
+    <div class="progress-area">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-fill-rev" style="width:0%;"></div>
+      </div>
+      <div class="progress-text">
+        <span>Progress: <strong id="progress-fraction-rev">0/0</strong></span>
+        <span>Answered: <strong id="answered-rev">0</strong> | Remaining: <strong id="remaining-rev">0</strong></span>
+      </div>
+    </div>
+
+    <div class="question-navigator" id="nav-rev">
+      <div class="dash-progress" id="rev-dash-progress"></div>
+    </div>
+
+    <main class="revision-main">
+      <div class="revision-question-card">
+        <div class="revision-q-header">
+          <div class="q-number-row">
+            <span id="q-counter-rev" class="revision-q-number">Question 1 / 10</span>
+            <button id="flag-btn-rev" class="btn-flag">🏴</button>
+          </div>
+          <span id="q-text-rev" class="revision-q-text"></span>
+        </div>
+        <div id="q-image-rev" class="question-image"></div>
+        <div id="answers-list-rev" class="answer-list"></div>
+        <div id="overall-explanation-rev" class="overall-explanation" style="display:none;">
+          <div class="explanation-title">📖 Explanation</div>
+          <div class="explanation-body" id="overall-overview"></div>
+          <div class="high-yield" id="overall-highyield" style="margin-top:10px;"></div>
+          <div class="clinical-correlation" id="overall-clinical" style="margin-top:10px;"></div>
+        </div>
+      </div>
+      <div class="revision-footer">
+        <button id="prev-btn-rev" class="btn-secondary">← Previous</button>
+        <button id="submit-btn-rev" class="btn-primary">Submit Answer</button>
+        <button id="next-btn-rev" class="btn-primary" style="display:none;">Next →</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============================================================ -->
+  <!--  SHARED MODE LAYOUT – Section‑based design with dash nav    -->
+  <!-- ============================================================ -->
+  <div class="shared-container" id="shared-layout" style="display:none;">
+    <div class="app-container" id="sharedAppContainer">
+      <header class="room-header">
+        <div class="title-group">
+          <span class="room-title" id="shared-room-title">📚 Shared Challenge</span>
+          <div class="room-meta">
+            <span class="meta-item">Created by <strong id="shared-creator">—</strong></span>
+            <span class="meta-item">• Topic: <span id="shared-topic">—</span></span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+          <span class="timer" id="shared-timer">⏱ 15:00</span>
+          <span class="participants-badge" id="shared-participants">👥 —</span>
+        </div>
+      </header>
+
+      <div class="progress-area">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="shared-progress-fill" style="width:0%;"></div>
+        </div>
+        <div class="progress-text">
+          <span>Progress: <strong id="shared-progress-fraction">0/0</strong></span>
+          <span>Answered: <strong id="shared-answered-count">0</strong> | Remaining: <strong id="shared-remaining-count">0</strong></span>
+        </div>
+      </div>
+
+      <div class="question-navigator" id="shared-navigator">
+        <div class="dash-progress" id="shared-dash-progress"></div>
+      </div>
+
+      <div class="questions-area" id="shared-questions-area"></div>
+
+      <div class="submit-area" id="shared-submit-area">
+        <div class="submit-info">
+          Answered: <strong id="shared-submit-answered">0</strong>/<span id="shared-total-questions">0</span>
+          &nbsp;|&nbsp;
+          Unanswered: <strong id="shared-submit-unanswered">0</strong>
+        </div>
+        <button class="submit-btn" id="shared-submit-btn" disabled>Submit Revision</button>
+      </div>
+    </div>
+
+    <button class="floating-discuss-btn" id="shared-floating-discuss-btn" title="Open Discussion">
+      💬
+      <span class="badge-count" id="shared-discuss-badge" style="display:none;">0</span>
+    </button>
+
+    <div class="discussion-sheet" id="shared-discussion-sheet">
+      <div class="sheet-drag-handle" id="shared-sheet-drag-handle">
+        <div class="drag-bar"></div>
+      </div>
+      <div class="sheet-header">
+        <h3>💬 Discussion <span id="shared-msg-count" style="font-weight:400;font-size:0.8rem;color:#6b7280;">(0 messages)</span></h3>
+        <button class="sheet-close-btn" id="shared-sheet-close-btn">✕</button>
+      </div>
+      <div class="sheet-content" id="shared-sheet-content">
+        <div class="pinned-message">
+          <span class="pin-icon">📌</span>
+          <div class="rules-text">
+            <strong>Room Rules</strong>
+            Discuss concepts. Help each other learn.<br>
+            Do not share direct answers. Respect all participants.
+          </div>
+        </div>
+        <div class="online-presence" id="shared-online-presence">
+          <span class="presence-label">Online Now:</span>
+          <span id="shared-online-users">—</span>
+        </div>
+        <div class="mood-section">
+          <div class="mood-title">🎭 Community Mood</div>
+          <div class="mood-options" id="shared-mood-options">
+            <span class="mood-chip" data-mood="easy">😎 Easy <strong>5</strong></span>
+            <span class="mood-chip" data-mood="medium">🤔 Medium <strong>12</strong></span>
+            <span class="mood-chip" data-mood="hard">💀 Hard <strong>21</strong></span>
+            <span class="mood-chip" data-mood="loving">🔥 Loving It <strong>8</strong></span>
+          </div>
+        </div>
+        <div id="shared-chat-messages"></div>
+      </div>
+      <div class="sheet-input-area">
+        <input type="text" id="shared-chat-input" placeholder="Type message..." maxlength="200">
+        <button id="shared-chat-send-btn">Send</button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="shared-confirm-modal">
+      <div class="modal-card">
+        <h3>📝 Submit Revision Room?</h3>
+        <p id="shared-confirm-text">Answered: 0 | Unanswered: 15</p>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="shared-confirm-cancel">Continue Revising</button>
+          <button class="btn-primary" id="shared-confirm-submit">Yes, Submit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline spinner -->
+  <div id="inline-spinner" style="display:none; position:fixed; bottom:20px; right:20px; background:var(--bg-card); padding:8px 12px; border-radius:30px; box-shadow:0 2px 10px rgba(0,0,0,0.2); z-index:999; align-items:center; gap:8px; font-size:0.9rem; color:var(--text-secondary);">
+    <div class="spinner-small"></div>
+    <span>Loading...</span>
+  </div>
+</section>
