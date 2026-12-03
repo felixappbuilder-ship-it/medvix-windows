@@ -5,6 +5,8 @@ use std::net::TcpListener;
 use std::process::Command;
 use tauri::{AppHandle, Manager};
 
+const ALLOWED_OAUTH_PORTS: [u16; 3] = [49215, 3001, 3000];
+
 #[derive(Serialize)]
 struct HardwareInfo {
     os_name: String,
@@ -69,11 +71,19 @@ fn open_external_url(url: String) -> Result<(), String> {
     Ok(())
 }
 
-/// 3. Google OAuth loopback server (replaces `@fabianlars/tauri-plugin-oauth`)
+fn bind_allowed_oauth_port() -> Result<(TcpListener, u16), String> {
+    for port in ALLOWED_OAUTH_PORTS {
+        if let Ok(listener) = TcpListener::bind(("127.0.0.1", port)) {
+            return Ok((listener, port));
+        }
+    }
+    Err("All allowed OAuth ports (49215, 3001, 3000) are currently in use.".into())
+}
+
+/// 3. Google OAuth loopback server bound strictly to your authorized Web Client ports
 #[tauri::command]
 async fn start_google_oauth(auth_url_template: String) -> Result<String, String> {
-    let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;
-    let port = listener.local_addr().map_err(|e| e.to_string())?.port();
+    let (listener, port) = bind_allowed_oauth_port()?;
     let redirect_uri = format!("http://127.0.0.1:{}", port);
 
     let encoded_redirect = redirect_uri.replace(':', "%3A").replace('/', "%2F");
@@ -81,30 +91,39 @@ async fn start_google_oauth(auth_url_template: String) -> Result<String, String>
     open_external_url(full_url)?;
 
     tauri::async_runtime::spawn_blocking(move || {
-        let (mut stream, _) = listener.accept().map_err(|e| e.to_string())?;
-        let mut reader = BufReader::new(&stream);
-        let mut request_line = String::new();
-        reader.read_line(&mut request_line).map_err(|e| e.to_string())?;
+        loop {
+            let (mut stream, _) = listener.accept().map_err(|e| e.to_string())?;
+            let mut reader = BufReader::new(&stream);
+            let mut request_line = String::new();
+            reader.read_line(&mut request_line).map_err(|e| e.to_string())?;
 
-        let path_and_query = request_line
-            .split_whitespace()
-            .nth(1)
-            .ok_or("Invalid redirect request")?;
+            let path_and_query = request_line
+                .split_whitespace()
+                .nth(1)
+                .unwrap_or("/");
 
-        let callback_url = format!("http://127.0.0.1:{}{}", port, path_and_query);
+            // Ignore browser preconnects or /favicon.ico requests before the OAuth redirect arrives
+            if !path_and_query.starts_with("/?") {
+                let _ = stream.write_all(b"HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n");
+                let _ = stream.flush();
+                continue;
+            }
 
-        let html = "<html><body style='font-family:sans-serif;text-align:center;padding-top:60px'>\
-                    <h2>MedVix Login Complete</h2><p>You can close this tab and return to MedVix.</p>\
-                    <script>window.close()</script></body></html>";
-        let response = format!(
-            "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
-            html.len(),
-            html
-        );
-        let _ = stream.write_all(response.as_bytes());
-        let _ = stream.flush();
+            let callback_url = format!("http://127.0.0.1:{}{}", port, path_and_query);
 
-        Ok(callback_url)
+            let html = "<html><body style='font-family:sans-serif;text-align:center;padding-top:60px'>\
+                        <h2>MedVix Login Complete</h2><p>You can close this tab and return to MedVix.</p>\
+                        <script>window.close()</script></body></html>";
+            let response = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                html.len(),
+                html
+            );
+            let _ = stream.write_all(response.as_bytes());
+            let _ = stream.flush();
+
+            return Ok(callback_url);
+        }
     })
     .await
     .map_err(|e| e.to_string())?
