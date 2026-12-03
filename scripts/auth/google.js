@@ -1,35 +1,53 @@
+
 // scripts/auth/google.js
 
-// ⚠️ Use your Desktop/Web Client ID here.
-// It must match an accepted audience in your Convex backend token verification.
-const GOOGLE_CLIENT_ID = '811569563531-s9dhe1v0jvgdo0ii48ce7h933l07pq9k.apps.googleusercontent.com';
+// Must match an accepted audience in Convex token verification.
+const GOOGLE_CLIENT_ID =
+    '811569563531-s9dhe1v0jvgdo0ii48ce7h933l07pq9k.apps.googleusercontent.com';
+
+const GOOGLE_TIMEOUT_MS = 10 * 60 * 1000;
 
 function invokeRust(cmd, args = {}) {
     if (!window.__TAURI_INTERNALS__?.invoke) {
-        return Promise.reject(new Error('Tauri native bridge is unavailable in this environment.'));
+        return Promise.reject(
+            new Error('Tauri native bridge is unavailable in this environment.')
+        );
     }
+
     return window.__TAURI_INTERNALS__.invoke(cmd, args);
 }
 
 function base64URLEncode(buffer) {
     const bytes = new Uint8Array(buffer);
     let binary = '';
+
     for (let i = 0; i < bytes.byteLength; i++) {
         binary += String.fromCharCode(bytes[i]);
     }
+
     return btoa(binary)
         .replace(/\+/g, '-')
         .replace(/\//g, '_')
         .replace(/=+$/, '');
 }
 
+function generateRandomValue(byteLength = 32) {
+    const bytes = crypto.getRandomValues(new Uint8Array(byteLength));
+    return base64URLEncode(bytes.buffer);
+}
+
+/**
+ * Generates an RFC 7636-compatible PKCE verifier and S256 challenge.
+ *
+ * A 32-byte random value encoded as base64url produces a 43-character
+ * verifier, within the required 43–128 character range.
+ */
 async function generatePKCE() {
-    const array = new Uint32Array(56);
-    crypto.getRandomValues(array);
-    const verifier = Array.from(array, dec => dec.toString(16).padStart(2, '0')).join('');
+    const verifier = generateRandomValue(32);
 
     const encoder = new TextEncoder();
     const data = encoder.encode(verifier);
+
     const hash = await crypto.subtle.digest('SHA-256', data);
     const challenge = base64URLEncode(hash);
 
@@ -37,32 +55,46 @@ async function generatePKCE() {
 }
 
 /**
- * Starts the desktop Google Sign-In flow via pure Rust loopback TcpListener.
- * Opens the system browser, catches the loopback redirect, and returns the idToken.
- * @returns {Promise<string>} The Google ID Token (JWT)
+ * Starts desktop Google Sign-In through the Rust loopback listener.
+ *
+ * Opens the system browser and waits for Google's redirect.
+ * The frontend allows up to 10 minutes for slow PCs or browsers.
+ *
+ * @returns {Promise<string>} Google ID token (JWT)
  */
 export async function signInWithGoogleDesktop() {
     const { verifier, challenge } = await generatePKCE();
 
-    // Rust replaces {{REDIRECT_URI}} with the exact ephemeral http://127.0.0.1:<port> it binds
-    const authUrlTemplate =
-        `https://accounts.google.com/o/oauth2/v2/auth?` +
-        `client_id=${GOOGLE_CLIENT_ID}&` +
-        `redirect_uri={{REDIRECT_URI}}&` +
-        `response_type=code&` +
-        `scope=openid%20email%20profile&` +
-        `code_challenge=${challenge}&` +
-        `code_challenge_method=S256`;
+    // Prevent callback substitution and cross-request confusion.
+    const state = generateRandomValue(32);
 
-    // Enforce a 5-minute timeout on the frontend promise
+    const authParams = new URLSearchParams({
+        client_id: GOOGLE_CLIENT_ID,
+        redirect_uri: '{{REDIRECT_URI}}',
+        response_type: 'code',
+        scope: 'openid email profile',
+        code_challenge: challenge,
+        code_challenge_method: 'S256',
+        state,
+    });
+
+    const authUrlTemplate =
+        `https://accounts.google.com/o/oauth2/v2/auth?${authParams.toString()}`;
+
     let timeoutId;
+
     const timeoutPromise = new Promise((_, reject) => {
         timeoutId = setTimeout(() => {
-            reject(new Error('Google login timed out.'));
-        }, 1000 * 60 * 5);
+            reject(
+                new Error(
+                    'Google sign-in timed out after 10 minutes. Please try again.'
+                )
+            );
+        }, GOOGLE_TIMEOUT_MS);
     });
 
     let callbackUrl;
+
     try {
         callbackUrl = await Promise.race([
             invokeRust('start_google_oauth', { authUrlTemplate }),
@@ -72,42 +104,91 @@ export async function signInWithGoogleDesktop() {
         clearTimeout(timeoutId);
     }
 
-    const urlObj = new URL(callbackUrl);
-    const code = urlObj.searchParams.get('code');
-    const error = urlObj.searchParams.get('error');
-    const redirectUri = urlObj.origin; // Exact http://127.0.0.1:<port> used during auth
+    let callback;
+
+    try {
+        callback = new URL(callbackUrl);
+    } catch {
+        throw new Error('Google returned an invalid authentication response.');
+    }
+
+    const returnedState = callback.searchParams.get('state');
+    const code = callback.searchParams.get('code');
+    const error = callback.searchParams.get('error');
+
+    // Validate state before accepting either success or error responses.
+    if (!returnedState || returnedState !== state) {
+        throw new Error(
+            'Google sign-in security validation failed. Please try again.'
+        );
+    }
 
     if (error) {
-        throw new Error(`Google login failed: ${error}`);
+        const description = callback.searchParams.get('error_description');
+
+        throw new Error(
+            description
+                ? `Google login failed: ${description}`
+                : `Google login failed: ${error}`
+        );
     }
 
     if (!code) {
-        throw new Error('No authorization code returned.');
+        throw new Error('No authorization code was returned by Google.');
     }
 
-    // Exchange the authorization code for tokens using PKCE
-    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-            client_id: GOOGLE_CLIENT_ID,
-            code,
-            code_verifier: verifier,
-            grant_type: 'authorization_code',
-            redirect_uri: redirectUri,
-        }),
-    });
+    // The redirect URI must match the exact URI used in the authorization
+    // request. Rust replaces {{REDIRECT_URI}} with its actual loopback URI.
+    const redirectUri = callback.origin;
 
-    const tokens = await tokenRes.json();
-    if (!tokens.id_token) {
-        const detail = tokens.error_description || tokens.error || 'Failed to retrieve ID token from Google.';
+    let tokenRes;
+
+    try {
+        tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                client_id: GOOGLE_CLIENT_ID,
+                code,
+                code_verifier: verifier,
+                grant_type: 'authorization_code',
+                redirect_uri: redirectUri,
+            }),
+        });
+    } catch {
+        throw new Error(
+            'Could not contact Google to complete sign-in. Check your internet connection and try again.'
+        );
+    }
+
+    let tokens;
+
+    try {
+        tokens = await tokenRes.json();
+    } catch {
+        throw new Error('Google returned an unreadable token response.');
+    }
+
+    if (!tokenRes.ok || !tokens.id_token) {
+        const detail =
+            tokens.error_description ||
+            tokens.error ||
+            'Google did not return an ID token.';
+
         throw new Error(detail);
     }
 
     return tokens.id_token;
 }
 
-// Compatibility exports so existing imports across the codebase do not break
+// Compatibility exports: retain existing imports across the application.
 export const GOOGLE_WEB_CLIENT_ID = GOOGLE_CLIENT_ID;
+
 export function disableGoogleAutoSelect() {}
+
+// Cancellation requires a matching Rust-side cancellation command.
+// This compatibility function is intentionally not pretending to cancel
+// the native listener.
 export function cancelGoogleSignIn() {}
